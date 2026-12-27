@@ -73,6 +73,11 @@
     .group button.f-literata { font-family: "Literata", Georgia, serif; font-size: 12.5px; }
     .group button.f-bitter { font-family: "Bitter", Georgia, serif; font-size: 12px; }
     .devices { margin-left: auto; }
+    .logo-pick {
+      flex: none; min-height: 28px; padding: 3px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 6px;
+      background: #2B2D2A; color: #F6F5F1; font: inherit; cursor: pointer;
+    }
     .open-link {
       flex: none; color: #E4E2DC; text-decoration: underline;
       text-decoration-color: rgba(228, 226, 220, 0.45);
@@ -96,10 +101,10 @@
       border: 1px solid rgba(31, 30, 28, 0.18); border-radius: 26px;
       box-shadow: 0 12px 32px rgba(31, 30, 28, 0.10);
     }
-    @media (max-width: 1520px) {
+    @media (max-width: 1580px) {
       .name { display: none; }
     }
-    @media (max-width: 1260px) {
+    @media (max-width: 1360px) {
       .desktop-controls { display: none; }
       .compact-controls { display: flex; }
       .open-link { margin-left: auto; }
@@ -142,6 +147,18 @@
         <button type="button" class="f-literata" data-font="literata" aria-pressed="false" title="Literata pealkirjades + Source Sans 3 põhitekstis">Literata</button>
         <button type="button" class="f-bitter" data-font="bitter" aria-pressed="false" title="Bitter pealkirjades + IBM Plex Sans põhitekstis">Bitter</button>
       </div>
+      <select id="sel-logo-desktop" class="logo-pick" aria-label="Logo variant" title="Vali 10 logovariandi vahel">
+        <option value="1" selected>Logo 1 · Sillus</option>
+        <option value="2">Logo 2 · Kaks kaart</option>
+        <option value="3">Logo 3 · Avatud ring</option>
+        <option value="4">Logo 4 · Sammhaaval</option>
+        <option value="5">Logo 5 · Monogramm TK</option>
+        <option value="6">Logo 6 · Tasakaal</option>
+        <option value="7">Logo 7 · Kodukatus</option>
+        <option value="8">Logo 8 · Lõim</option>
+        <option value="9">Logo 9 · Elukaar</option>
+        <option value="10">Logo 10 · Puhas punkt</option>
+      </select>
       <div class="group devices" role="group" aria-label="Vaate laius">
         <button type="button" data-device="desktop" aria-pressed="true">Arvuti</button>
         <button type="button" data-device="phone" aria-pressed="false">Telefon</button>
@@ -175,17 +192,32 @@
           <option value="bitter">Bitter</option>
         </select>
       </label>
+      <label><span>Logo</span>
+        <select id="sel-logo" aria-label="Logo variant">
+          <option value="1" selected>1 · Sillus</option>
+          <option value="2">2 · Kaks kaart</option>
+          <option value="3">3 · Avatud ring</option>
+          <option value="4">4 · Sammhaaval</option>
+          <option value="5">5 · TK</option>
+          <option value="6">6 · Tasakaal</option>
+          <option value="7">7 · Kodukatus</option>
+          <option value="8">8 · Lõim</option>
+          <option value="9">9 · Elukaar</option>
+          <option value="10">10 · Punkt</option>
+        </select>
+      </label>
     </div>
-    <a id="direct" class="open-link" href="./v5-rahulik/index.html?v=20261227-5&amp;style=b&amp;tone=kivi&amp;font=plex" target="_blank" rel="noopener">Ava eraldi</a>
+    <a id="direct" class="open-link" href="./v5-rahulik/index.html?v=20261227-6&amp;style=b&amp;tone=kivi&amp;font=plex&amp;logo=1" target="_blank" rel="noopener">Ava eraldi</a>
   </header>
   <main class="stage" id="stage-wrap" data-device="desktop">
-    <iframe id="stage" src="./v5-rahulik/index.html?v=20261227-5&amp;style=b&amp;tone=kivi&amp;font=plex" title="Tegevusteraapia Keskus"></iframe>
+    <iframe id="stage" src="./v5-rahulik/index.html?v=20261227-6&amp;style=b&amp;tone=kivi&amp;font=plex&amp;logo=1" title="Tegevusteraapia Keskus"></iframe>
   </main>
   <script>
-    const REV = '20261227-5';
+    const REV = '20261227-6';
     const styles = ['a', 'b', 'c', 'd'];
     const tones = ['kivi', 'sinine', 'savi', 'ploom', 'fjord'];
     const fonts = ['plex', 'instrument', 'source', 'newsreader', 'literata', 'bitter'];
+    const logos = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
     const stage = document.getElementById('stage');
     const wrap = document.getElementById('stage-wrap');
     const direct = document.getElementById('direct');
@@ -196,7 +228,9 @@
     const selStyle = document.getElementById('sel-style');
     const selTone = document.getElementById('sel-tone');
     const selFont = document.getElementById('sel-font');
-    let current = { style: 'b', tone: 'kivi', font: 'plex', device: 'desktop' };
+    const selLogo = document.getElementById('sel-logo');
+    const selLogoDesktop = document.getElementById('sel-logo-desktop');
+    let current = { style: 'b', tone: 'kivi', font: 'plex', logo: '1', device: 'desktop' };
     let childRoute = '';
 
     function iframeRoute() {
@@ -213,7 +247,7 @@
     function syncDirectLink(routeHash) {
       const hash = typeof routeHash === 'string' && /^#[a-z-]+$/.test(routeHash) ? routeHash : iframeRoute();
       if (hash) childRoute = hash;
-      direct.href = './v5-rahulik/index.html?v=' + REV + '&style=' + current.style + '&tone=' + current.tone + '&font=' + current.font + hash;
+      direct.href = './v5-rahulik/index.html?v=' + REV + '&style=' + current.style + '&tone=' + current.tone + '&font=' + current.font + '&logo=' + current.logo + hash;
     }
 
     function pushTheme() {
@@ -227,18 +261,19 @@
       } catch {}
       try {
         const targetOrigin = location.origin === 'null' ? '*' : location.origin;
-        stage.contentWindow?.postMessage({ type: 'ttk-theme', style: current.style, tone: current.tone, font: current.font }, targetOrigin);
+        stage.contentWindow?.postMessage({ type: 'ttk-theme', style: current.style, tone: current.tone, font: current.font, logo: current.logo }, targetOrigin);
       } catch {}
       syncDirectLink();
     }
 
-    function show(style, tone, font, device) {
+    function show(style, tone, font, logo, device) {
       if (!styles.includes(style)) style = 'b';
       if (!tones.includes(tone)) tone = 'kivi';
       if (!fonts.includes(font)) font = 'plex';
-      if (device !== 'phone' || window.innerWidth <= 1260) device = 'desktop';
-      current = { style, tone, font, device };
-      const url = './v5-rahulik/index.html?v=' + REV + '&style=' + style + '&tone=' + tone + '&font=' + font + iframeRoute();
+      if (!logos.includes(logo)) logo = '1';
+      if (device !== 'phone' || window.innerWidth <= 1360) device = 'desktop';
+      current = { style, tone, font, logo, device };
+      const url = './v5-rahulik/index.html?v=' + REV + '&style=' + style + '&tone=' + tone + '&font=' + font + '&logo=' + logo + iframeRoute();
       wrap.dataset.device = device;
       styleTabs.forEach((tab) => {
         const on = tab.dataset.style === style;
@@ -251,6 +286,8 @@
       selStyle.value = style;
       selTone.value = tone;
       selFont.value = font;
+      selLogo.value = logo;
+      selLogoDesktop.value = logo;
       if (!stage.dataset.loaded) {
         stage.dataset.loaded = '1';
         stage.src = url;
@@ -259,7 +296,7 @@
       }
       syncDirectLink();
       try {
-        history.replaceState(null, '', '#' + style + '-' + tone + '-' + font + (device === 'phone' ? '/telefon' : ''));
+        history.replaceState(null, '', '#' + style + '-' + tone + '-' + font + '-l' + logo + (device === 'phone' ? '/telefon' : ''));
       } catch {}
     }
 
@@ -279,31 +316,34 @@
       }
     });
     window.addEventListener('resize', () => {
-      if (current.device === 'phone' && window.innerWidth <= 1260) show(current.style, current.tone, current.font, 'desktop');
+      if (current.device === 'phone' && window.innerWidth <= 1360) show(current.style, current.tone, current.font, current.logo, 'desktop');
     });
 
     styleTabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => show(tab.dataset.style, current.tone, current.font, current.device));
+      tab.addEventListener('click', () => show(tab.dataset.style, current.tone, current.font, current.logo, current.device));
       tab.addEventListener('keydown', (event) => {
         const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
         if (!step) return;
         event.preventDefault();
         const next = styleTabs[(index + step + styleTabs.length) % styleTabs.length];
         next.focus();
-        show(next.dataset.style, current.tone, current.font, current.device);
+        show(next.dataset.style, current.tone, current.font, current.logo, current.device);
       });
     });
-    toneBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, btn.dataset.tone, current.font, current.device)));
-    fontBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, current.tone, btn.dataset.font, current.device)));
-    deviceBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, current.tone, current.font, btn.dataset.device)));
-    selStyle.addEventListener('change', () => show(selStyle.value, current.tone, current.font, current.device));
-    selTone.addEventListener('change', () => show(current.style, selTone.value, current.font, current.device));
-    selFont.addEventListener('change', () => show(current.style, current.tone, selFont.value, current.device));
+    toneBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, btn.dataset.tone, current.font, current.logo, current.device)));
+    fontBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, current.tone, btn.dataset.font, current.logo, current.device)));
+    deviceBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, current.tone, current.font, current.logo, btn.dataset.device)));
+    selStyle.addEventListener('change', () => show(selStyle.value, current.tone, current.font, current.logo, current.device));
+    selTone.addEventListener('change', () => show(current.style, selTone.value, current.font, current.logo, current.device));
+    selFont.addEventListener('change', () => show(current.style, current.tone, selFont.value, current.logo, current.device));
+    selLogo.addEventListener('change', () => show(current.style, current.tone, current.font, selLogo.value, current.device));
+    selLogoDesktop.addEventListener('change', () => show(current.style, current.tone, current.font, selLogoDesktop.value, current.device));
 
     const raw = location.hash.replace('#', '');
-    const [triple = '', view = ''] = raw.split('/');
-    const [st, tn, fn] = triple.split('-');
-    show(styles.includes(st) ? st : 'b', tones.includes(tn) ? tn : 'kivi', fonts.includes(fn) ? fn : 'plex', view === 'telefon' ? 'phone' : 'desktop');
+    const [quad = '', view = ''] = raw.split('/');
+    const [st, tn, fn, lg = ''] = quad.split('-');
+    const parsedLogo = lg.startsWith('l') ? lg.slice(1) : lg;
+    show(styles.includes(st) ? st : 'b', tones.includes(tn) ? tn : 'kivi', fonts.includes(fn) ? fn : 'plex', logos.includes(parsedLogo) ? parsedLogo : '1', view === 'telefon' ? 'phone' : 'desktop');
   </script>
 </body>
 </html>
