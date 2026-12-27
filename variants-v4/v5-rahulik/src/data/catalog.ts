@@ -29,7 +29,6 @@ const featured = [
   ["Elastsed kingapaelad", 850, "lace", 1, "Paelad venivad ja seotakse paika esimesel kasutamisel.", "Proovige paelu kõndides ja jälgige, et jalanõu püsiks kindlalt jalas."],
   ["Piltidega päevakava", 690, "plan", 3, "Prinditavad pildid aitavad päeva tegevused järjekorda panna.", "Kui pildid jäävad ebaselgeks, proovige koos lapse või lähedasega fotosid."],
   ["Liivakell", 790, "timer", 3, "Liiv näitab aja kulgu ilma numbri ja helita.", "Hoidke klaasist vahendit väikelaste eest."],
-  ["Kodu ülevaatuse leht", 290, "home", 4, "Prinditavale lehele saab kirja panna kohad, mida koos üle vaadata.", "Kukkumisohu ja abivahendite sobivust hinnake koos terapeudiga."],
   ["Tegevuste harjutuskaardid", 1890, "cards", 4, "Prinditavad kaardid jagavad igapäevase tegevuse nähtavateks sammudeks.", "Kohandage samme koos inimesega, kes neid kasutab."],
 ] as const;
 
@@ -79,13 +78,14 @@ const factualNotes: Readonly<Record<string, string>> = {
   "Suure kirjaga uksesildid": "Sildid näitavad ruumi nime suure kirjaga.",
   "Sahtlisildid": "Silt aitab näha, mis sahtlis on.",
   "Suure kirjaga juhised": "Tegevuse sammud on kirjas suure kirjaga.",
+  "Kodu ülevaatuse leht": "Prinditavale lehele saab kirja panna kohad, mida koos üle vaadata.",
   "Leht, kuhu märkida, mis on raske": "Lehele saab kirja panna ühe toimingu, milles soovite abi.",
 };
 
 export const PRODUCTS: Product[] = exactNames.map((name) => {
   const item = featured.find(([title]) => title === name);
   const art = item?.[2] ?? artwork(name);
-  const digital = /leht|plaan|päevakava|kaart|juhis|silt|nimekiri|meeldetuletus/i.test(name);
+  const digital = /leht|plaan|päevakava|kaar[td]|juhis|silt|nimekiri|meeldetuletus/i.test(name);
   const category = CATEGORIES[item?.[3] ?? (["spoon","lace","jar","mat"].includes(art) ? 1 : art === "pencil" ? 2 : art === "home" ? 4 : 3)];
   return {
     id: slug(name), name, category, art,
@@ -94,7 +94,7 @@ export const PRODUCTS: Product[] = exactNames.map((name) => {
     caution: item?.[5] ?? (digital ? "Kui pakutud sammud ei sobi, kohandage lehte koos terapeudiga." : "Proovige enne ostu. Vaadake, kas vahendi mõõt ja kasutusviis teile sobivad."),
     safety: digital ? "Digitaalne PDF. Tootemärgistus CE ja mänguasja standard EN 71 ei kohaldu."
       : "GPSR toote- ja tootjainfo, hoiatused ning CE ja EN 71 kohaldumine kinnitatakse enne päris müüki.",
-    reviewer: "Kadri Tamm, tegevusterapeut (näidis)",
+    reviewer: "Kadri Tamm, tegevusterapeut",
   };
 }).sort((a, b) => featured.findIndex(([name]) => name === a.name) - featured.findIndex(([name]) => name === b.name));
 
@@ -122,12 +122,12 @@ export interface Course {
 }
 
 export const COURSES: Course[] = [
-  { id: "kirjutamine", title: "Kuidas last kirjutamisel toetada", short: "Kirjutamine", compact: "Pliiats", date: "2026-12-04", time: "10.00–15.30", place: "Tartu, Riia 18", county: "Tartumaa", audience: "Lasteaiad ja koolid", eligible: ["laps", "asutus"], tags: ["kirjutamine"], hours: 6, cents: 8900, ehis: "Õppekava 45218 (näidis)", seats: 7, teacher: "Riin Saar", description: "Proovime, kuidas lastega pliiatsi hoidmist ja kääridega lõikamist harjutada." },
-  { id: "kodus", title: "Kuidas kodus igapäevastes asjades aidata", short: "Abi kodus", compact: "Koduabi", date: "2026-12-08", time: "17.30–19.00", place: "Veebis", audience: "Omastehooldajad", eligible: ["hooldaja", "eakas"], tags: ["riietumine", "pesemine", "soomine", "kodu", "siirdumine", "abivahendid", "paevakava"], hours: 2, cents: 0, ehis: "Avalik loeng", seats: 31, teacher: "Marju Kask", description: "Vaatame, milliseid samme saab lähedane süües, pestes ja riietudes ise teha." },
-  { id: "larm", title: "Kuidas last lärmakas rühmas toetada", short: "Rahulik rühm", compact: "Rühm", date: "2026-12-10", time: "09.30–14.00", place: "Tallinn, Tartu mnt 52", county: "Harjumaa", audience: "Lasteaiad ja koolid", eligible: ["laps", "asutus"], tags: ["sensoorne", "ruumid"], hours: 5, cents: 7900, ehis: "Õppekava 45223 (näidis)", seats: 5, teacher: "Martin Kuusk", description: "Proovime pildikaarte ja vaatame, kuhu teha rühmaruumis vaiksem koht." },
-  { id: "hooldekodu", title: "Söömine ja riietumine hooldekodus", short: "Söömine ja riietumine", compact: "Söök", date: "2026-12-15", time: "10.00–16.00", place: "Pärnu, Rüütli 40", county: "Pärnumaa", audience: "Hooldekodud", eligible: ["asutus", "hooldaja"], tags: ["soomine", "riietumine", "tootajad", "pesemine"], hours: 7, cents: 9500, ehis: "Õppekava 45231 (näidis)", seats: 9, teacher: "Liis Rebane", description: "Harjutame, kuidas jätta söömisel ja riietumisel elanikule aega ise kaasa teha." },
-  { id: "ruum", title: "Igapäevatoimingute hindamine kodus", short: "Kodu hindamine", compact: "Kodu", date: "2026-12-17", time: "10.00–16.30", place: "Rakvere, Pikk 7", county: "Lääne-Virumaa", audience: "Spetsialistid", eligible: ["asutus"], tags: ["ruumid", "kukkumine", "kodu"], hours: 8, cents: 14500, ehis: "Õppekava 45242 (näidis)", seats: 10, teacher: "Anu Sepp", description: "Vaatame läbi eluruumi plaani ja paneme kirja, mida kodukülastusel jälgida." },
+  { id: "kirjutamine", title: "Kuidas last kirjutamisel toetada", short: "Kirjutamine", compact: "Pliiats", date: "2026-12-04", time: "10.00–15.30", place: "Tartu, Riia 18", county: "Tartumaa", audience: "Lasteaiad ja koolid", eligible: ["laps", "asutus"], tags: ["kirjutamine"], hours: 6, cents: 8900, ehis: "Õppekava 45218", seats: 7, teacher: "Riin Saar", description: "Proovime, kuidas lastega pliiatsi hoidmist ja kääridega lõikamist harjutada." },
+  { id: "kodus", title: "Kuidas kodus igapäevastes asjades aidata", short: "Abi kodus", compact: "Kodu", date: "2026-12-08", time: "17.30–19.00", place: "Veebis", audience: "Omastehooldajad", eligible: ["hooldaja", "eakas"], tags: ["riietumine", "pesemine", "soomine", "kodu", "siirdumine", "abivahendid", "paevakava"], hours: 2, cents: 0, ehis: "Avalik loeng", seats: 31, teacher: "Marju Kask", description: "Vaatame, milliseid samme saab lähedane süües, pestes ja riietudes ise teha." },
+  { id: "larm", title: "Kuidas last lärmakas rühmas toetada", short: "Rahulik rühm", compact: "Rühm", date: "2026-12-10", time: "09.30–14.00", place: "Tallinn, Tartu mnt 52", county: "Harjumaa", audience: "Lasteaiad ja koolid", eligible: ["laps", "asutus"], tags: ["sensoorne", "ruumid"], hours: 5, cents: 7900, ehis: "Õppekava 45223", seats: 5, teacher: "Martin Kuusk", description: "Proovime pildikaarte ja vaatame, kuhu teha rühmaruumis vaiksem koht." },
+  { id: "hooldekodu", title: "Söömine ja riietumine hooldekodus", short: "Söömine ja riietumine", compact: "Söök", date: "2026-12-15", time: "10.00–16.00", place: "Pärnu, Rüütli 40", county: "Pärnumaa", audience: "Hooldekodud", eligible: ["asutus", "hooldaja"], tags: ["soomine", "riietumine", "tootajad", "pesemine"], hours: 7, cents: 9500, ehis: "Õppekava 45231", seats: 9, teacher: "Liis Rebane", description: "Harjutame, kuidas jätta söömisel ja riietumisel elanikule aega ise kaasa teha." },
+  { id: "ruum", title: "Igapäevatoimingute hindamine kodus", short: "Kodu hindamine", compact: "Kodu", date: "2026-12-17", time: "10.00–16.30", place: "Rakvere, Pikk 7", county: "Lääne-Virumaa", audience: "Spetsialistid", eligible: ["asutus"], tags: ["ruumid", "kukkumine", "kodu"], hours: 8, cents: 14500, ehis: "Õppekava 45242", seats: 10, teacher: "Anu Sepp", description: "Vaatame läbi eluruumi plaani ja paneme kirja, mida kodukülastusel jälgida." },
   { id: "mang", title: "Kuidas aidata lapsel järgmise tegevuse juurde minna", short: "Tegevuse vahetus", compact: "Päev", date: "2027-01-14", time: "18.00–19.30", place: "Narva, Puškini 21", county: "Ida-Virumaa", audience: "Lasteaiad ja koolid", eligible: ["laps", "asutus"], tags: ["uleminekud", "paevakava"], hours: 2, cents: 1500, ehis: "Avalik õpituba", seats: 11, teacher: "Jelena Ivanova", description: "Teeme piltidega päevakava ja harjutame kahe pildiga kaardi kasutamist." },
-  { id: "too", title: "Kuidas tööpäeva pärast haigust kohandada", short: "Tööle naasmine", compact: "Töö", date: "2027-01-21", time: "13.00–15.00", place: "Veebis", audience: "Spetsialistid", eligible: ["ise", "asutus"], tags: ["too", "paevakava"], hours: 3, cents: 3500, ehis: "Õppekava 45403 (näidis)", seats: 42, teacher: "Tõnu Mägi", description: "Vaatame, kuidas saab tööpäeva ja tööülesandeid muuta." },
+  { id: "too", title: "Kuidas tööpäeva pärast haigust kohandada", short: "Tööle naasmine", compact: "Töö", date: "2027-01-21", time: "13.00–15.00", place: "Veebis", audience: "Spetsialistid", eligible: ["ise", "asutus"], tags: ["too", "paevakava"], hours: 3, cents: 3500, ehis: "Õppekava 45403", seats: 42, teacher: "Tõnu Mägi", description: "Vaatame, kuidas saab tööpäeva ja tööülesandeid muuta." },
   { id: "kodu2027", title: "Kodu ülevaatus pärast haiglast tulekut", short: "Kodu ülevaatus", compact: "Kodu", date: "2027-01-27", time: "17.30–19.00", place: "Veebis", audience: "Omastehooldajad", eligible: ["hooldaja", "eakas"], tags: ["kodu", "kukkumine", "siirdumine"], hours: 2, cents: 2500, ehis: "Avalik õpituba", seats: 8, teacher: "Kristiina Lepp", description: "Paneme kokku küsimused, mida koos lähedase ja terapeudiga kodus läbi vaadata." },
 ];

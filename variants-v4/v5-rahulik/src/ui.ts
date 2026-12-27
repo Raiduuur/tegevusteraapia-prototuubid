@@ -11,7 +11,7 @@ export const fullDate = (iso: string) => formatter.format(new Date(`${iso.slice(
 export function shortSlot(iso: string): string {
   const [year, month, day] = iso.slice(0, 10).split("-");
   const weekday = weekDays[new Date(`${year}-${month}-${day}T12:00Z`).getUTCDay()];
-  return `${weekday} ${day}.${month} · ${iso.slice(11, 16)}`;
+  return `${weekday} ${day}.${month} · ${iso.slice(11, 16).replace(":", ".")}`;
 }
 export const nav = (view: View, label = VIEWS[view], css = "text-link") =>
   `<a class="${css}" href="#${view}" data-nav="${view}">${h(label)}</a>`;

@@ -1,21 +1,20 @@
 import "./styles.css";
-import "./prototype-styles.css";
-import { CATEGORIES, TRAINING_AUDIENCES, type Course } from "./data/catalog";
+import { TRAINING_AUDIENCES, type Course } from "./data/catalog";
 import { AUDIENCES, TASKS, UNSURE } from "./data/finder";
 import { findPlace, suggestPlaces } from "./data/places";
 import type { County, Format } from "./data/types";
 import {
-  cartCount, courseById, data, FORMATS, helpline, live, localTimeNow, moveMonth, newFinder, presetCalendar, presetDirectory, productById, providerById,
-  refreshPublicData, regionSlots, REGIONS, releaseLocally, request, reserveLocally, safelyNavigate, selectedFinderSlots, ServiceError, slotsFor, store, VIEWS, today,
+  cartCount, courseById, courseEligible, courseIsPast, data, FORMATS, helpline, live, localTimeNow, moveMonth, newFinder, presetCalendar, presetDirectory, productById, providerById,
+  refreshPublicData, regionSlots, REGIONS, releaseLocally, request, reserveLocally, safelyNavigate, selectedFinderSlots, ServiceError, slotPricing, slotsFor, store, VIEWS, today,
   type Region, type Staff, type View, type VisitSlot,
 } from "./model";
 import { btn, euro, fullDate, h, nav, shortSlot } from "./ui";
 import { calendarView, courseDetail } from "./views/calendar";
 import { directoryView } from "./views/directory";
 import { finderView } from "./views/finder";
-import { mountPrototypeSwitcher } from "./views/prototype-switcher";
-import { productDetail, shopCount, shopResults, shopView } from "./views/shop";
+import { productDetail, SHOP_TABS, shopCount, shopResults, shopView } from "./views/shop";
 import { authStart, demoRegistry, staffView } from "./views/staff";
+import { tehnoloogiaView } from "./views/tehnoloogia";
 import { BANKS, bookingForm, bookingReceipt, bookingWho, CARRIERS, cartDrawer, drawerActions, formDrawer } from "./views/transactions";
 import {
   activeLines, bookerFrom, contactError, demoReceipt, protectedDetail, read, sensitiveError, transactionKey,
@@ -34,7 +33,7 @@ const footer = node<HTMLElement>("#footer");
 const drawer = node<HTMLDialogElement>("#drawer");
 const notice = node<HTMLElement>("#notice");
 const layouts = {
-  "leia-abi": finderView, terapeudid: directoryView, koolituskalender: calendarView, "e-pood": shopView, spetsialistile: staffView,
+  "leia-abi": finderView, terapeudid: directoryView, koolituskalender: calendarView, "e-pood": shopView, tehnoloogia: tehnoloogiaView, spetsialistile: staffView,
 };
 const route = (): View => {
   const hash = location.hash.slice(1);
@@ -49,7 +48,18 @@ let editing = false;
 let withdrawal: { order: string; email: string; key: string } | undefined;
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
-const wordmark = '<span>Tegevusteraapia</span> <span>Keskus</span>';
+const wordmark = `<svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path vector-effect="non-scaling-stroke" d="M3 4.75h18M12 4.75v7.75a6.75 6.75 0 0 0 6.75 6.75H21"/><circle class="brand-dot" cx="17.75" cy="12.5" r="2" stroke="none"/></svg><span class="brand-name"><span>Tegevusteraapia</span> <span>Keskus</span></span>`;
+
+const VALID_STYLES = new Set(["a", "b", "c", "d"]);
+const VALID_TONES = new Set(["sinine", "savi", "kivi", "ploom", "fjord"]);
+const VALID_FONTS = new Set(["plex", "newsreader", "source", "literata", "instrument", "bitter"]);
+
+function applyTheme(style?: string | null, tone?: string | null, font?: string | null): void {
+  const root = document.documentElement;
+  root.dataset.style = style && VALID_STYLES.has(style) ? style : "b";
+  root.dataset.tone = tone && VALID_TONES.has(tone) ? tone : "kivi";
+  root.dataset.font = font && VALID_FONTS.has(font) ? font : "plex";
+}
 
 function renderHeader(): void {
   const count = cartCount();
@@ -57,16 +67,12 @@ function renderHeader(): void {
   const navPhone = helpline
     ? live
       ? `<a class="nav-phone num" href="${tel(helpline)}">Helista ${h(helpline)}</a>`
-      : `<span class="nav-phone num">Nõu: ${h(helpline)} (näidis)</span>`
-    : "";
-  const headerPhone = helpline && live
-    ? `<a class="header-phone num" href="${tel(helpline)}" aria-label="Helista ${h(helpline)}">${h(helpline)}</a>`
+      : `<span class="nav-phone num">E–R 9–17 · ${h(helpline)} <span class="demo-tag">Näidis</span></span>`
     : "";
   header.innerHTML = `<div class="wrap header-row">
     <a class="brand" href="#leia-abi" data-nav="leia-abi">${wordmark}</a>
     <nav id="navigation" class="main-nav ${store.menu ? "is-open" : ""}" aria-label="Peamenüü">${links}${navPhone}</nav>
     <div class="header-actions">
-      ${headerPhone}
       <button class="cart-header${count ? " has-items" : ""}" type="button" data-action="cart" aria-label="Ostukorv (${count})"><b class="w-long">Ostukorv</b><b class="w-short">Korv</b> <span aria-hidden="true">(${count})</span></button>
       <button class="menu-toggle" type="button" data-action="menu" aria-label="${store.menu ? "Sulge menüü" : "Ava menüü"}" aria-expanded="${store.menu}" aria-controls="navigation">${store.menu ? "Sulge" : "Menüü"}</button>
     </div>
@@ -74,25 +80,25 @@ function renderHeader(): void {
 }
 
 function renderFooter(): void {
-  const phoneItem = helpline
+  const brandPhone = helpline
     ? live
-      ? `<li><a class="footer-phone num" href="${tel(helpline)}">${h(helpline)}</a></li>`
-      : `<li><span class="footer-phone num">${h(helpline)} (näidis)</span></li>`
+      ? `<p class="footer-brand-phone">E–R 9–17 · <a class="footer-phone num" href="${tel(helpline)}">${h(helpline)}</a></p>`
+      : `<p class="footer-brand-phone">E–R 9–17 · <span class="footer-phone num">${h(helpline)}</span> <span class="demo-tag">Näidis</span></p>`
     : "";
   footer.innerHTML = `<div class="wrap">
     <div class="footer-grid">
       <div class="footer-brandcol">
         <a class="brand" href="#leia-abi" data-nav="leia-abi">${wordmark}</a>
-        <p class="footer-about">Tegevusterapeudid, koolitused ja igapäevased abivahendid üle Eesti. Keskuse asutasid tegevusterapeudid Terje ja Kristel.</p>
+        <p class="footer-about">Tegevusterapeudid, koolitused ja igapäevased abivahendid üle Eesti.</p>
+        ${brandPhone}
       </div>
       <nav class="footer-col" aria-label="Abiotsijale"><h3>Abiotsijale</h3><ul>
-        <li>${nav("leia-abi", "Leia abi", "")}</li><li>${nav("terapeudid", "Terapeudid ja kaart", "")}</li><li>${nav("e-pood", "E-pood", "")}</li>
-        ${phoneItem}
+        <li>${nav("leia-abi", "Leia abi", "")}</li><li>${nav("terapeudid", "Terapeudid ja kaart", "")}</li><li>${nav("e-pood", "E-pood", "")}</li><li>${nav("tehnoloogia", "Tehnoloogia abil kauem kodus", "")}</li>
       </ul></nav>
       <nav class="footer-col" aria-label="Asutusele"><h3>Asutusele</h3><ul>
         <li>${nav("koolituskalender", "Koolituskalender", "")}</li>
-        <li>${nav("koolituskalender", "Koolitus asutusele (e-arvega)", "")}</li>
-        <li>${nav("e-pood", "Pakkumine asutusele (e-arvega)", "")}</li>
+        <li>${nav("koolituskalender", "Koolitus asutusele", "")}</li>
+        <li>${nav("e-pood", "Pakkumine asutusele", "")}</li>
       </ul></nav>
       <div class="footer-col"><h3>Spetsialistile ja ostjale</h3><ul>
         <li>${nav("spetsialistile", "Liitu Smart-ID või Mobiil-ID-ga", "")}</li>
@@ -166,6 +172,7 @@ drawer.addEventListener("cancel", (event) => {
 drawer.addEventListener("close", () => {
   if (drawer.open) return;
   document.documentElement.classList.remove("drawer-open");
+  drawer.replaceChildren();
   const destination = (previousFocus?.isConnected ? previousFocus : equivalent(previousFocus, document))
     ?? document.querySelector<HTMLElement>("#page-title");
   if (destination instanceof HTMLElement || destination instanceof SVGElement) destination.focus({ preventScroll: true });
@@ -188,7 +195,14 @@ async function restoreSession(): Promise<void> {
   }
 }
 
-let syncSwitcher: () => void = () => {};
+function syncParentRoute(): void {
+  if (window.parent && window.parent !== window) {
+    try {
+      const targetOrigin = location.origin === "null" ? "*" : location.origin;
+      window.parent.postMessage({ type: "ttk-route", hash: `#${store.view}` }, targetOrigin);
+    } catch { /* ignore cross-origin shell */ }
+  }
+}
 
 function navigate(view: View, push = true): void {
   clearNotice();
@@ -202,9 +216,9 @@ function navigate(view: View, push = true): void {
   store.menu = false;
   document.body.dataset.view = store.view;
   if (push && location.hash !== `#${view}`) history.pushState(null, "", `#${view}`);
+  syncParentRoute();
   renderHeader();
   renderContent("page");
-  syncSwitcher();
   window.scrollTo(0, 0);
   if (view === "spetsialistile") void restoreSession();
 }
@@ -265,7 +279,8 @@ function formProblem(form: HTMLFormElement, message: string, field?: string): vo
   if (!target) return;
   target.textContent = message;
   target.hidden = false;
-  const input = field ? form.elements.namedItem(field) : null;
+  const raw = field ? form.elements.namedItem(field) : null;
+  const input = raw instanceof RadioNodeList ? raw.item(0) : raw;
   if (input instanceof HTMLElement) {
     if (!target.id) target.id = `${form.id}-error`;
     input.setAttribute("aria-invalid", "true");
@@ -294,10 +309,23 @@ async function runForm(form: HTMLFormElement, work: () => Promise<void>): Promis
   }
 }
 
-const drawerTitles = { inquiry: "Päring piirkonna terapeutidele", "training-inquiry": "Telli koolitus oma asutusele", quote: "Küsi pakkumist asutusele", register: "Registreeru koolitusele", withdraw: "Taganemisavaldus" } as const;
+function captureBookingDraft(): void {
+  const form = drawer.querySelector<HTMLFormElement>("#booking-form");
+  if (!booking || !form) return;
+  const values = new FormData(form);
+  const name = read(values, "name"), contact = read(values, "contact");
+  if (!protectedDetail(name) && !protectedDetail(contact)) {
+    booking.booker = { name, contact, kind: read(values, "kind") === "email" ? "email" : "phone" };
+  }
+}
+
+const drawerTitles = { inquiry: "Päring piirkonna terapeutidele", "training-inquiry": "Telli koolitus oma asutusele", quote: "Küsi pakkumist asutusele", register: "Registreeru koolitusele", withdraw: "Taganemisavaldus", "tech-inquiry": "Kodutehnoloogia nõustamispäring" } as const;
 type FormKind = keyof typeof drawerTitles;
 function openActionForm(kind: FormKind, value = ""): void {
-  openDrawer(drawerTitles[kind], formDrawer(kind, value, kind === "register" ? courseById(value) : undefined, kind === "quote" ? productById(value) : undefined), kind);
+  const course = (kind === "register" || kind === "training-inquiry") && value ? courseById(value) : undefined;
+  const product = kind === "quote" && value && value !== "cart" ? productById(value) : undefined;
+  const cartLines = kind === "quote" && value === "cart" ? activeLines() : [];
+  openDrawer(drawerTitles[kind], formDrawer(kind, value, course, product, "", cartLines), kind);
 }
 
 function action(name: string, value: string, origin: Element): void {
@@ -306,7 +334,8 @@ function action(name: string, value: string, origin: Element): void {
     case "menu":
       store.menu = !store.menu;
       renderHeader();
-      equivalent(origin, header)?.focus();
+      if (store.menu) header.querySelector<HTMLElement>("#navigation a")?.focus();
+      else equivalent(origin, header)?.focus();
       break;
     case "close": drawer.close(); break;
     case "wizard-back": changeFinderStep(store.finder.step - 1); break;
@@ -325,7 +354,19 @@ function action(name: string, value: string, origin: Element): void {
       if (value === "all" || value === "video" || Object.hasOwn(REGIONS, value)) {
         store.directory.region = value as Region;
         renderContent("restore");
+        const list = document.querySelector<HTMLElement>("#directory-list");
+        if (list) {
+          const rect = list.getBoundingClientRect();
+          if (rect.top < 84 || rect.top > window.innerHeight - 160) {
+            list.scrollIntoView({ behavior: "auto", block: "start" });
+            list.focus({ preventScroll: true });
+          }
+        }
       }
+      break;
+    case "directory-more":
+      store.directory.more = !store.directory.more;
+      renderContent("restore");
       break;
     case "finder-reset":
       store.finder = newFinder();
@@ -344,11 +385,16 @@ function action(name: string, value: string, origin: Element): void {
       if (course) {
         presetCalendar(course);
         navigate("koolituskalender");
+        document.querySelector<HTMLElement>("#calendar-detail")?.focus();
       }
       break;
     }
     case "clear-directory":
-      store.directory = { region: "all", audience: "all", kind: "all", funding: "all", week: false };
+      store.directory = { region: "all", audience: "all", kind: "all", funding: "all", week: false, more: false };
+      renderContent("page");
+      break;
+    case "clear-week":
+      store.directory.week = false;
       renderContent("page");
       break;
     case "book": {
@@ -357,16 +403,10 @@ function action(name: string, value: string, origin: Element): void {
       else announce("See aeg pole enam saadaval. Valige teine aeg.");
       break;
     }
-    case "booking-alternatives": {
-      const form = drawer.querySelector<HTMLFormElement>("#booking-form");
-      if (booking && form) {
-        const values = new FormData(form);
-        const name = read(values, "name"), contact = read(values, "contact");
-        if (!protectedDetail(name) && !protectedDetail(contact)) booking.booker = { name, contact, kind: read(values, "kind") === "email" ? "email" : "phone" };
-      }
+    case "booking-alternatives":
+      captureBookingDraft();
       altSlots();
       break;
-    }
     case "pick-alternative": {
       const slot = data.slots.find((candidate) => candidate.id === value);
       if (booking && slot) {
@@ -407,10 +447,17 @@ function action(name: string, value: string, origin: Element): void {
       break;
     }
     case "category":
-      if (CATEGORIES.includes(value as typeof store.shop.category)) {
+      if ((SHOP_TABS as readonly string[]).includes(value)) {
+        const fromTileOrToggle = Boolean(origin.closest(".shelf-tile, .show-products"));
         store.shop.category = value as typeof store.shop.category;
-        store.shop.query = "";
-        renderContent("restore");
+        renderContent(fromTileOrToggle ? undefined : "restore");
+        if (fromTileOrToggle) {
+          const results = document.querySelector<HTMLElement>("#shop-results");
+          results?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+          results?.focus({ preventScroll: true });
+        } else {
+          document.querySelector<HTMLElement>('.shop-categories button[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        }
       }
       break;
     case "shop-clear": {
@@ -422,8 +469,9 @@ function action(name: string, value: string, origin: Element): void {
       break;
     }
     case "more-products":
-      store.shop.more = !store.shop.more;
-      renderContent("restore");
+      store.shop.category = store.shop.category === "Kõik" ? "Terapeutide valik" : "Kõik";
+      renderContent();
+      document.querySelector<HTMLElement>("#shop-results")?.focus({ preventScroll: true });
       break;
     case "open-product": {
       const product = productById(value);
@@ -439,8 +487,10 @@ function action(name: string, value: string, origin: Element): void {
     case "inquiry":
     case "training-inquiry":
     case "quote":
-    case "withdraw": openActionForm(name, value); break;
+    case "withdraw":
+    case "tech-inquiry": openActionForm(name, value); break;
     case "privacy":
+      captureBookingDraft();
       openDrawer("Kuidas teie andmeid kasutame?", `<div class="prose"><p>Abiotsija valikuid hoitakse lehe mälus. Valikud kustuvad, kui sulgete lehe, lahkute abiotsijast või broneerite aja.</p><p>${live ? "Aja broneerimisel edastame valitud aja viite, nime ja ühe kontaktandme. Teenuseosutaja kasutab andmeid broneeringu ja kinnituse jaoks." : "Näidisvorme saab proovida väljamõeldud andmetega. Andmeid teenuseosutajale ei saadeta."}</p>${booking && !booking.receipt ? btn("Tagasi aja juurde", "back-to-booking", "", "button secondary") : ""}</div>`, "privacy");
       break;
     case "back-to-booking":
@@ -574,8 +624,8 @@ async function submitCheckout(form: HTMLFormElement): Promise<void> {
   const bank = read(values, "bank"), carrier = read(values, "delivery");
   const physical = lines.some(({ product }) => !product.digital);
   const digital = lines.some(({ product }) => product.digital);
-  if (!BANKS.includes(bank)) return formProblem(form, "Valige makseviis.");
-  if (physical && !CARRIERS.includes(carrier)) return formProblem(form, "Valige pakiautomaadi teenusepakkuja.");
+  if (!BANKS.includes(bank)) return formProblem(form, "Valige makseviis.", "bank");
+  if (physical && !CARRIERS.includes(carrier)) return formProblem(form, "Valige pakiautomaadi teenusepakkuja.", "delivery");
   if (digital && !values.has("consent")) return formProblem(form, "Märkige nõusolek PDF-i koheseks allalaadimiseks.", "consent");
   await runForm(form, async () => {
     if (live) {
@@ -602,12 +652,15 @@ function sendForm(form: HTMLFormElement): void {
   if (!Object.hasOwn(drawerTitles, kind)) return;
   const values = new FormData(form);
   const name = read(values, "name"), contact = read(values, "contact"), date = read(values, "date");
-  const email = kind !== "inquiry" || read(values, "kind") === "email";
+  const topic = read(values, "topic"), notes = read(values, "notes");
+  const hasContactChoice = kind === "inquiry" || kind === "tech-inquiry";
+  const email = !hasContactChoice || read(values, "kind") === "email";
   const organisationRequired = kind === "training-inquiry" || kind === "quote" || kind === "register" && read(values, "buyer") === "institution";
   const organisation = read(values, "organisation"), registry = read(values, "registry");
   if ([name, contact, organisation].some(protectedDetail)) return formProblem(form, sensitiveError);
+  if (protectedDetail(notes)) return formProblem(form, sensitiveError, "notes");
   if (kind !== "withdraw" && !validName(name)) return formProblem(form, "Sisestage oma nimi.", "name");
-  if (kind === "inquiry") {
+  if (hasContactChoice) {
     const accepted = bookerFrom(values);
     if (typeof accepted === "string") return formProblem(form, accepted, "contact");
   } else if (!validEmail(contact)) return formProblem(form, contactError("email"), "contact");
@@ -628,7 +681,7 @@ function sendForm(form: HTMLFormElement): void {
     return;
   }
   const course = kind === "register" ? courseById(value) : undefined;
-  if (kind === "register" && (!course || course.seats < 1)) return formProblem(form, "Sellele koolitusele pole vabu kohti.");
+  if (kind === "register" && (!course || !courseEligible(course))) return formProblem(form, "Sellele koolitusele ei saa enam registreeruda.");
 
   void runForm(form, async () => {
     const actionKey = form.dataset.key || transactionKey();
@@ -638,8 +691,11 @@ function sendForm(form: HTMLFormElement): void {
       const result = await request<{ reference: string }>(kind, {
         bookerName: name, [email ? "email" : "phone"]: contact,
         ...(kind === "inquiry" ? { region: store.directory.region } : {}),
+        ...(kind === "tech-inquiry" ? { ...(topic ? { topic } : {}), ...(notes ? { notes } : {}) } : {}),
         ...(kind === "register" ? { courseId: value } : {}),
-        ...(kind === "quote" && value ? { productId: value } : {}),
+        ...(kind === "training-inquiry" && value ? { courseId: value } : {}),
+        ...(kind === "quote" && value && value !== "cart" ? { productId: value } : {}),
+        ...(kind === "quote" && value === "cart" ? { lines: activeLines().map(({ product, quantity }) => ({ productId: product.id, quantity })) } : {}),
         ...(organisationRequired ? { organisation, registry } : {}),
         ...(date ? { preferredDate: date } : {}), idempotencyKey: actionKey,
       });
@@ -651,7 +707,8 @@ function sendForm(form: HTMLFormElement): void {
     renderContent();
     const title = kind === "register" ? (live ? "Olete koolitusele registreeritud" : "Näidisregistreerimine on tehtud")
       : live ? "Päring on saadetud" : "Näidispäring on tehtud";
-    openDrawer(title, `<div class="transaction-summary"><p>Viide <strong>${h(reference)}</strong></p></div>
+    const courseConfirm = course ? `<p><strong>${h(course.title)}</strong></p><p class="num">${fullDate(course.date)} kell ${h(course.time)} · ${h(course.place)}</p>` : "";
+    openDrawer(title, `<div class="transaction-summary">${courseConfirm}<p>Viide <strong class="num">${h(reference)}</strong></p></div>
       <p>${live ? "Kinnitus saadetakse teie antud kontaktile." : "See toiming toimus selles brauseris. Teadet välja ei saadetud."}</p>${btn("Sulge", "close", "", "button primary")}`);
   });
 }
@@ -716,7 +773,7 @@ function verifyDemoRegistry(form: HTMLFormElement): void {
   if (values.has("licence") && read(values, "licence") !== "L06231") return formProblem(form, "Kasutage näidistegevusluba L06231.", "licence");
   const provider = demoPerson(demoChallenge.plan);
   if (!provider) return;
-  store.staff = { id: provider.id, name: provider.name, clearance: "verified", provider };
+  store.staff = { id: provider.id, name: provider.name, clearance: "verified", plan: demoChallenge.plan, provider };
   drawer.close();
   renderContent("page");
 }
@@ -740,7 +797,8 @@ function publishSlot(form: HTMLFormElement): void {
   const values = new FormData(form);
   const at = `${read(values, "date")}T${read(values, "time")}`;
   const format = read(values, "format") as Format;
-  const minutes = Number(read(values, "minutes")), cents = Math.round(Number(read(values, "price")) * 100);
+  const minutes = Number(read(values, "minutes"));
+  const { cents, condition } = slotPricing(provider, format, Number(read(values, "price")));
   const timestamp = Date.parse(`${at}:00Z`);
   if (!Number.isFinite(timestamp) || at <= localTimeNow()) return formProblem(form, "Valige tulevikus olev kuupäev ja kellaaeg.", "date");
   if (!provider.formats.includes(format)) return formProblem(form, "Valige pakutav kohtumisviis.", "format");
@@ -756,7 +814,7 @@ function publishSlot(form: HTMLFormElement): void {
       await refreshPublicData();
     } else {
       data.slots.push({ id: transactionKey(), providerId: provider.id, at, format, minutes, cents,
-        location: format === "video" ? "Veebis" : format === "kodu" ? "Teie juures" : provider.city, condition: provider.funding });
+        location: format === "video" ? "Veebis" : format === "kodu" ? "Teie juures" : provider.city, condition });
     }
     renderContent();
     document.querySelector<HTMLElement>("#new-slot input")?.focus({ preventScroll: true });
@@ -774,6 +832,7 @@ function publishCourse(form: HTMLFormElement): void {
   const description = read(values, "description");
   if (!title || !place || !description || !audience || !task || audience === "Kõik") return formProblem(form, "Täitke koolituse andmed.");
   if (date < today()) return formProblem(form, "Valige tänane või hilisem kuupäev.", "date");
+  if (courseIsPast({ date, time: start })) return formProblem(form, "Valige tulevikus olev algusaeg.", "time");
   if (end <= start) return formProblem(form, "Lõpuaeg peab olema algusajast hilisem.", "end");
   const online = place.toLocaleLowerCase("et") === "veebis";
   const matchingRegion = (Object.entries(REGIONS).find(([key, label]) => label.split(" ja ").concat(key, key === "Saaremaa" ? "Kuressaare" : "").filter(Boolean).some((location) => place.toLocaleLowerCase("et").startsWith(location.toLocaleLowerCase("et"))))?.[0]);
@@ -814,6 +873,25 @@ function updateShopResults(): void {
 
 document.addEventListener("click", (event) => {
   if (!(event.target instanceof Element)) return;
+  if (store.menu && !header.contains(event.target)) {
+    store.menu = false;
+    renderHeader();
+  }
+  const skip = event.target.closest<HTMLAnchorElement>("a.skip");
+  if (skip) {
+    event.preventDefault();
+    main.scrollIntoView({ behavior: "auto", block: "start" });
+    main.focus({ preventScroll: true });
+    return;
+  }
+  const mapJump = event.target.closest<HTMLAnchorElement>("a.map-jump");
+  if (mapJump) {
+    event.preventDefault();
+    const map = document.querySelector<HTMLElement>("#directory-map");
+    map?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    map?.focus({ preventScroll: true });
+    return;
+  }
   const link = event.target.closest<HTMLElement>("a[data-nav]");
   if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
     event.preventDefault();
@@ -824,7 +902,20 @@ document.addEventListener("click", (event) => {
   if (trigger) action(trigger.getAttribute("data-action") ?? "", trigger.getAttribute("data-value") ?? "", trigger);
 });
 
+document.addEventListener("focusin", (event) => {
+  if (store.menu && event.target instanceof Node && !header.contains(event.target)) {
+    store.menu = false;
+    renderHeader();
+  }
+});
+
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && store.menu && !drawer.open) {
+    store.menu = false;
+    renderHeader();
+    header.querySelector<HTMLElement>(".menu-toggle")?.focus();
+    return;
+  }
   const target = event.target;
   if (target instanceof SVGElement && target.classList.contains("map-pin") && (event.key === "Enter" || event.key === " ")) {
     event.preventDefault();
@@ -834,14 +925,19 @@ document.addEventListener("keydown", (event) => {
 
 document.addEventListener("input", (event) => {
   const field = event.target;
-  if (!(field instanceof HTMLInputElement)) return;
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) return;
   if (field.form && field.form !== document.getElementById("finder-form")) {
     const formError = field.form.querySelector<HTMLElement>(".field-error");
     if (formError) formError.hidden = true;
     field.removeAttribute("aria-invalid");
   }
+  if (!(field instanceof HTMLInputElement)) return;
   if (field.id === "shop-search") {
-    store.shop.query = field.value.slice(0, 60);
+    const nextQuery = field.value.slice(0, 60);
+    if (nextQuery.trim() && !store.shop.query.trim() && store.shop.category === "Terapeutide valik") {
+      store.shop.category = "Kõik";
+    }
+    store.shop.query = nextQuery;
     updateShopResults();
     return;
   }
@@ -855,6 +951,15 @@ document.addEventListener("change", (event) => {
   const field = event.target;
   if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) return;
   field.removeAttribute("aria-invalid");
+  field.removeAttribute("aria-describedby");
+  if (field instanceof HTMLInputElement && field.type === "radio" && field.form && field.name) {
+    for (const sibling of field.form.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${CSS.escape(field.name)}"]`)) {
+      sibling.removeAttribute("aria-invalid");
+      sibling.removeAttribute("aria-describedby");
+    }
+    const formError = field.form.querySelector<HTMLElement>(".field-error");
+    if (formError) formError.hidden = true;
+  }
   const filter = field.dataset.filter;
   if (filter) {
     if (filter === "week" && field instanceof HTMLInputElement) store.directory.week = field.checked;
@@ -954,18 +1059,27 @@ function exitFinder(): void {
   booking = undefined;
   withdrawal = undefined;
   if (drawer.open) drawer.close();
+  drawer.replaceChildren();
   if (store.view === "leia-abi") main.replaceChildren();
 }
 window.addEventListener("pagehide", exitFinder);
 window.addEventListener("pageshow", (event) => { if (event.persisted) navigate(route(), false); });
 window.addEventListener("popstate", () => navigate(route(), false));
-window.addEventListener("hashchange", () => { if (route() !== store.view) navigate(route(), false); });
-renderFooter();
-syncSwitcher = mountPrototypeSwitcher(() => {
-  renderHeader();
-  renderFooter();
-  if (store.view === "leia-abi") renderContent();
+window.addEventListener("hashchange", () => {
+  const hash = location.hash.slice(1);
+  if (Object.hasOwn(VIEWS, hash) && hash !== store.view) navigate(hash as View, false);
 });
+const initialParams = new URLSearchParams(location.search);
+applyTheme(initialParams.get("style"), initialParams.get("tone"), initialParams.get("font"));
+window.addEventListener("message", (event) => {
+  if (window.parent && window.parent !== window && event.source !== window.parent) return;
+  if (location.origin !== "null" && event.origin && event.origin !== location.origin) return;
+  const payload = event.data;
+  if (payload && typeof payload === "object" && payload.type === "ttk-theme") {
+    applyTheme(payload.style, payload.tone, payload.font);
+  }
+});
+renderFooter();
 navigate(route(), false);
 if (live) {
   void refreshAndRender();

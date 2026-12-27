@@ -14,10 +14,16 @@ const demoDayOffset = (): number => {
   const ms = Date.parse(`${realToday}T12:00Z`) - Date.parse(`${DEMO_ANCHOR}T12:00Z`);
   return Math.max(0, Math.round(ms / 86_400_000));
 };
-const shiftIsoDate = (iso: string, days: number): string => {
-  if (!days) return iso;
+const EE_HOLIDAYS = new Set(["01-01", "02-24", "05-01", "06-23", "06-24", "08-20", "12-24", "12-25", "12-26"]);
+const shiftIsoDate = (iso: string, days: number, workdayOnly = false): string => {
+  if (!days && !workdayOnly) return iso;
   const d = new Date(`${iso.slice(0, 10)}T12:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
+  if (workdayOnly) {
+    while (d.getUTCDay() === 0 || d.getUTCDay() === 6 || EE_HOLIDAYS.has(d.toISOString().slice(5, 10))) {
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+  }
   return `${d.toISOString().slice(0, 10)}${iso.slice(10)}`;
 };
 const DEMO_SHIFT = live ? 0 : demoDayOffset();
@@ -31,8 +37,15 @@ export const REGIONS = {
   Järvamaa: "Järvamaa", Jõgevamaa: "Jõgevamaa", Põlvamaa: "Põlvamaa", Valgamaa: "Valgamaa", Võrumaa: "Võrumaa",
 } satisfies Record<County, string>;
 export const QUICK_REGIONS = (Object.keys(REGIONS) as County[]).slice(0, 7);
-export type View = "leia-abi" | "terapeudid" | "koolituskalender" | "e-pood" | "spetsialistile";
-export const VIEWS: Record<View, string> = { "leia-abi": "Leia abi", terapeudid: "Terapeudid ja kaart", koolituskalender: "Koolituskalender", "e-pood": "E-pood", spetsialistile: "Spetsialistile" };
+export type View = "leia-abi" | "terapeudid" | "koolituskalender" | "e-pood" | "tehnoloogia" | "spetsialistile";
+export const VIEWS: Record<View, string> = {
+  "leia-abi": "Leia abi",
+  terapeudid: "Terapeudid ja kaart",
+  koolituskalender: "Koolituskalender",
+  "e-pood": "E-pood",
+  tehnoloogia: "Tehnoloogia abil kauem kodus",
+  spetsialistile: "Spetsialistile",
+};
 export type Region = County | "all" | "video";
 type Funding = "all" | "Tasuline" | "Tervisekassa" | "SKA";
 interface Finder { step: number; audience: AudienceId | ""; task: string; format: Format | "all" | ""; region: Region; place: string; error: string }
@@ -52,14 +65,14 @@ export interface VisitSlot {
 }
 export type DirectoryProvider = Omit<Provider, "slots" | "requestOnly">;
 type PublicData = { providers: DirectoryProvider[]; slots: VisitSlot[]; courses: Course[]; products: Product[]; generatedAt: string };
-export interface Staff { id: string; name: string; clearance: "verified"; provider: DirectoryProvider }
+export interface Staff { id: string; name: string; clearance: "verified"; plan: string; provider: DirectoryProvider }
 const INITIAL_COURSES = COURSES.map((course) => ({ ...course, date: shiftIsoDate(course.date, DEMO_SHIFT) }));
 export const store = {
   view: "leia-abi" as View,
   finder: newFinder(),
-  directory: { region: "all" as Region, audience: "all" as AudienceId | "all", kind: "all" as ProviderKind | "all", funding: "all" as Funding, week: false },
+  directory: { region: "all" as Region, audience: "all" as AudienceId | "all", kind: "all" as ProviderKind | "all", funding: "all" as Funding, week: false, more: false },
   calendar: { month: live ? today().slice(0, 7) : (INITIAL_COURSES[0]?.date.slice(0, 7) ?? today().slice(0, 7)), audience: "Kõik" as TrainingAudience, selected: "kirjutamine" },
-  shop: { category: "Kõik" as (typeof CATEGORIES)[number], more: false, query: "", pdf: false },
+  shop: { category: "Terapeutide valik" as "Terapeutide valik" | (typeof CATEGORIES)[number], more: false, query: "", pdf: false },
   cart: new Map<string, number>(),
   checkout: { bank: "", delivery: "", consent: false },
   staff: undefined as Staff | undefined,
@@ -67,13 +80,33 @@ export const store = {
   availability: (live ? "loading" : "fresh") as "loading" | "fresh" | "stale",
 };
 
+export function slotPricing(provider: DirectoryProvider, format: Format, basePrice = provider.visit.price): { cents: number; condition: string } {
+  const isHomeSurcharge = format === "kodu" && provider.id === "riin-saar";
+  const effectivePrice = isHomeSurcharge && basePrice === provider.visit.price ? basePrice + 15 : basePrice;
+  const cents = Math.round(effectivePrice * 100);
+  let condition: string;
+  if (cents === 0) {
+    condition = "Tasuta vastuvõtt.";
+  } else if (provider.id === "riin-saar") {
+    condition = isHomeSurcharge && basePrice === provider.visit.price
+      ? "Saatekiri pole vajalik. Sisaldab koduvisiidi lisatasu 15 €."
+      : "Saatekiri pole vajalik.";
+  } else if (basePrice !== provider.visit.price) {
+    condition = "Saatekiri pole vajalik.";
+  } else {
+    condition = provider.funding;
+  }
+  return { cents, condition };
+}
+
 const INITIAL_SLOTS = PROVIDERS.flatMap((provider) => provider.slots.map((slot, index): VisitSlot => {
   const format = provider.formats[index % provider.formats.length] ?? "kohal";
+  const { cents, condition } = slotPricing(provider, format);
   return {
-    id: slot.id, providerId: provider.id, at: shiftIsoDate(slot.at, DEMO_SHIFT), format, minutes: provider.visit.minutes,
-    cents: (provider.visit.price + (format === "kodu" && provider.id === "riin-saar" ? 15 : 0)) * 100,
+    id: slot.id, providerId: provider.id, at: shiftIsoDate(slot.at, DEMO_SHIFT, true), format, minutes: provider.visit.minutes,
+    cents,
     location: format === "video" ? "Veebis" : format === "kodu" ? "Teie juures" : provider.city,
-    condition: format !== "kodu" && provider.id === "riin-saar" ? "Saatekiri pole vajalik." : provider.funding,
+    condition,
     demoTaken: slot.id === "s-rs-4",
   };
 }));
@@ -82,12 +115,26 @@ export const data: PublicData = live ? { providers: [], slots: [], courses: [], 
 
 const tallinnTime = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Tallinn", dateStyle: "short", timeStyle: "short" });
 export function localTimeNow(): string {
-  return live ? tallinnTime.format(new Date()).replace(" ", "T") : `${today()}T08:00`;
+  return tallinnTime.format(new Date()).replace(" ", "T");
 }
 export function weekEnd(): string {
   const day = new Date(`${today()}T12:00Z`);
-  day.setUTCDate(day.getUTCDate() + (7 - (day.getUTCDay() || 7)));
+  day.setUTCDate(day.getUTCDate() + 6);
   return day.toISOString().slice(0, 10);
+}
+
+export function courseStartIso(course: Pick<Course, "date" | "time">): string {
+  const start = (course.time.split(/[–-]/)[0] ?? "00.00").trim().replace(".", ":");
+  const [hPart = "00", mPart = "00"] = start.split(":");
+  return `${course.date}T${hPart.padStart(2, "0")}:${mPart.padStart(2, "0")}`;
+}
+
+export function courseIsPast(course: Pick<Course, "date" | "time">): boolean {
+  return courseStartIso(course) <= localTimeNow();
+}
+
+export function courseEligible(course: Course): boolean {
+  return store.availability === "fresh" && course.seats > 0 && !courseIsPast(course);
 }
 export function slotsFor(id: string, format?: Format | "all" | "", week = false): VisitSlot[] {
   if (store.availability !== "fresh") return [];
@@ -153,7 +200,7 @@ export function finderMatches(): { task: Task | typeof UNSURE; providers: Direct
     && (primaryTag ? provider.tags.includes(primaryTag) : provider.firstConversation)
     && provider.formats.some((mode) => finderModeMatches(provider, mode, filters)))
     .sort((a, b) => rank(a).localeCompare(rank(b)) || a.name.localeCompare(b.name, "et"));
-  const courses = data.courses.filter((course) => course.date >= today() && course.seats > 0
+  const courses = data.courses.filter((course) => courseEligible(course)
     && audience && course.eligible.includes(audience) && (!primaryTag || course.tags.includes(primaryTag))
     && (region === "all" || !course.county || region === course.county)
     && (!place || !course.county || course.place.toLocaleLowerCase("et").startsWith(place.name.toLocaleLowerCase("et")))
@@ -173,16 +220,17 @@ export function finderRegionLabel(): string {
 
 /** Opens the directory with a single, clean region filter (used by overview town chips). */
 export function presetDirectory(region: Region): void {
-  store.directory = { region, audience: "all", kind: "all", funding: "all", week: false };
+  store.directory = { region, audience: "all", kind: "all", funding: "all", week: false, more: false };
 }
 
-/** Opens the training calendar on the exact month and course. */
+/** Opens the training calendar on the exact month and course, keeping a compatible audience filter. */
 export function presetCalendar(course: Course): void {
-  store.calendar = { month: course.date.slice(0, 7), audience: "Kõik", selected: course.id };
+  const keepAudience = store.calendar.audience === course.audience ? store.calendar.audience : "Kõik";
+  store.calendar = { month: course.date.slice(0, 7), audience: keepAudience, selected: course.id };
 }
 
 export function upcomingCourses(): Course[] {
-  return data.courses.filter((course) => course.date >= today() && course.seats > 0)
+  return data.courses.filter((course) => courseEligible(course))
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
 }
 

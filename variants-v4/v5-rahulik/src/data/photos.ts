@@ -25,13 +25,10 @@ export const PHOTOS = {
   wideCeramic, wideMug, widePen, widePencils, wideSeniors, wideToy, wideWorkshop,
 } as const;
 
-const TINTS = ["mist", "oat", "blush"] as const;
-
 /** Honest initials plate until real therapist portraits are supplied by the API. */
 export function portrait(person: { id: string; name: string } | undefined, _size = 64): string {
   const initials = (person?.name ?? "").split(/\s+/).map((part) => part.charAt(0)).slice(0, 2).join("").toLocaleUpperCase("et");
-  const tint = TINTS[[...(person?.id ?? "")].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % TINTS.length];
-  return `<span class="portrait mono tint-${tint}" aria-hidden="true">${h(initials)}</span>`;
+  return `<span class="portrait mono" aria-hidden="true">${h(initials)}</span>`;
 }
 
 /** Honest product media: printable A4 sheet preview for PDFs, typographic specs for physical aids until real product photos exist. */

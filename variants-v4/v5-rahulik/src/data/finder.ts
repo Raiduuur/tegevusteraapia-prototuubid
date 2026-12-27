@@ -277,7 +277,7 @@ export const TASKS: readonly Task[] = [
 /** Shared fallback for all five branches. */
 export const UNSURE = {
   id: "ei-tea",
-  label: "Ei oska öelda, vajan nõu",
+  label: "Ei oska öelda, vajan nõu.",
   result: "Tegevusterapeut aitab teil valida ühe igapäevase asja, millest alustada.",
   tools: ["Päevaplaan ühel lehel", "Leht, kuhu märkida, mis on raske"],
 } as const;
