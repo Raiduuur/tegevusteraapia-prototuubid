@@ -4,9 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tegevusteraapia Keskus · kujundusvariandid</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cstyle%3E.l{stroke:%231F1E1C}.d{fill:%23A34E2E}@media(prefers-color-scheme:dark){.l{stroke:%23F5F2EC}.d{fill:%23E3A587}}%3C/style%3E%3Cpath class=%27l%27 fill=%27none%27 stroke=%27%231F1E1C%27 stroke-width=%271.5%27 d=%27M1 2.75h14M7.25 2.75V8a5.25 5.25 0 0 0 5.25 5.25H15%27/%3E%3Ccircle class=%27d%27 fill=%27%23A34E2E%27 cx=%2711.75%27 cy=%278%27 r=%271.5%27/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600&family=Fraunces:opsz,SOFT,wght@9..144,100,600&family=Lexend:wght@500&family=Literata:opsz,wght@7..72,600&family=Rubik:wght@500&family=Source+Sans+3:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500&amp;family=IBM+Plex+Sans:wght@400..600&amp;family=Instrument+Sans:wght@400..600&amp;family=Literata:opsz,wght@7..72,400..500&amp;family=Newsreader:opsz,wght@6..72,400..500&amp;family=Source+Sans+3:wght@400..600&amp;display=swap" />
   <script>
     (function () {
       var p = window.location.pathname;
@@ -20,87 +21,171 @@
     html, body { height: 100%; }
     body {
       display: flex; flex-direction: column;
-      font: 500 13px/1.3 "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #E6E2DA; color: #ECEAE5;
+      font: 400 12.5px/1.3 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #E8E6DF; color: #ECEAE5;
       -webkit-font-smoothing: antialiased;
     }
-    .bar { display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; min-height: 48px; padding: 6px 14px; background: #202328; }
-    .name { display: flex; align-items: baseline; gap: 8px; margin-right: auto; white-space: nowrap; }
-    .name strong { font-weight: 600; font-size: 13.5px; letter-spacing: -0.01em; color: #FFFFFF; }
-    .group { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, 0.08); flex-wrap: nowrap; }
+    .bar {
+      display: flex; align-items: center; gap: 6px 8px;
+      min-height: 44px; padding: 6px 12px;
+      background: #1F201E;
+    }
+    .name {
+      display: inline-flex; align-items: center; gap: 7px;
+      margin-right: auto; flex: none; white-space: nowrap;
+      color: #F4F2EC; font-weight: 500; font-size: 13px; letter-spacing: -0.01em;
+    }
+    .name svg { width: 16px; height: 16px; flex: none; }
+    .desktop-controls {
+      display: flex; align-items: center; gap: 6px 8px; flex: 1; min-width: 0;
+    }
+    .group {
+      display: inline-flex; gap: 2px; padding: 2px; flex: none;
+      border-radius: 7px; background: rgba(255, 255, 255, 0.08);
+    }
     .group button {
-      appearance: none; border: 0; background: transparent; color: #CFD4DC;
-      min-height: 30px; padding: 4px 10px; border-radius: 7px; font: inherit; cursor: pointer; white-space: nowrap;
+      appearance: none; border: 0; background: transparent; color: #CFD3D8;
+      display: inline-flex; align-items: center; gap: 5px;
+      min-height: 28px; padding: 3px 7px; border-radius: 5px;
+      font: inherit; cursor: pointer; white-space: nowrap;
       transition: background-color 140ms ease, color 140ms ease;
     }
-    .group button:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }
-    .group button[aria-selected="true"], .group button[aria-pressed="true"] { background: #F5F2EC; color: #1F1E1C; font-weight: 600; }
-    .f-source { font-family: "Source Sans 3", sans-serif; }
-    .f-rubik { font-family: "Rubik", sans-serif; }
-    .f-lexend { font-family: "Lexend", sans-serif; font-size: 12.2px; }
-    .f-literata { font-family: "Literata", Georgia, serif; }
-    .f-fraunces { font-family: "Fraunces", Georgia, serif; font-variation-settings: "SOFT" 100; }
-    .f-bitter { font-family: "Bitter", Georgia, serif; }
-    .open-link { color: #ECEAE5; text-decoration: underline; text-decoration-color: rgba(236, 234, 229, 0.42); text-underline-offset: 3px; padding: 4px 2px; white-space: nowrap; }
-    .open-link:hover { text-decoration-color: currentColor; }
-    :focus-visible { outline: 2px solid #9CC0E2; outline-offset: 2px; }
+    .group button:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.1); }
+    .group button[aria-selected="true"],
+    .group button[aria-pressed="true"] { background: #F6F5F1; color: #1C1C1A; font-weight: 500; }
+    .group button[data-tone]::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--swatch); flex: none;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    .group button[aria-pressed="true"][data-tone]::before {
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+    }
+    .group button.t-kivi { --swatch: #242422; }
+    .group button.t-sinine { --swatch: #1F4568; }
+    .group button.t-savi { --swatch: #8E442A; }
+    .group button.t-ploom { --swatch: #5A3348; }
+    .group button.t-fjord { --swatch: #344B5E; }
+    .group button.f-plex { font-family: "IBM Plex Sans", sans-serif; }
+    .group button.f-instrument { font-family: "Instrument Sans", sans-serif; }
+    .group button.f-source { font-family: "Source Sans 3", sans-serif; font-size: 13.5px; }
+    .group button.f-newsreader { font-family: "Newsreader", Georgia, serif; font-size: 14px; }
+    .group button.f-literata { font-family: "Literata", Georgia, serif; font-size: 12.5px; }
+    .group button.f-bitter { font-family: "Bitter", Georgia, serif; font-size: 12px; }
+    .devices { margin-left: auto; }
+    .open-link {
+      flex: none; color: #E4E2DC; text-decoration: underline;
+      text-decoration-color: rgba(228, 226, 220, 0.45);
+      text-underline-offset: 3px; padding: 4px 2px; white-space: nowrap;
+    }
+    .open-link:hover { color: #FFFFFF; text-decoration-color: currentColor; }
+
+    .compact-controls { display: none; gap: 6px; width: 100%; align-items: center; }
+    .compact-controls label { display: inline-flex; align-items: center; gap: 5px; flex: 1 1 0; min-width: 0; color: #C9CDD2; font-size: 12px; }
+    .compact-controls select {
+      flex: 1 1 auto; min-width: 0; min-height: 34px; padding: 4px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 6px;
+      background: #2B2D2A; color: #F6F5F1; font: inherit;
+    }
+    :focus-visible { outline: 2px solid #DCC7A4; outline-offset: 2px; }
     .stage { flex: 1; min-height: 0; display: flex; justify-content: center; }
-    iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #F5F2EC; }
+    iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #F6F5F1; }
     .stage[data-device="phone"] { padding: 20px 12px; overflow: auto; }
     .stage[data-device="phone"] iframe {
       flex: 0 0 auto; width: 390px; max-width: 100%; height: 844px; max-height: 100%;
-      border: 1px solid rgba(31, 30, 28, 0.18); border-radius: 28px;
+      border: 1px solid rgba(31, 30, 28, 0.18); border-radius: 26px;
       box-shadow: 0 12px 32px rgba(31, 30, 28, 0.10);
     }
-    @media (max-width: 1220px) {
+    @media (max-width: 1520px) {
       .name { display: none; }
     }
-    @media (max-width: 900px) {
-      .devices, .open-link { display: none; }
-      .bar { flex-wrap: nowrap; gap: 8px; padding-inline: 10px; overflow-x: auto; scrollbar-width: none; }
-      .group { flex: 0 0 auto; }
-      .stage[data-device="phone"] { padding: 0; }
-      .stage[data-device="phone"] iframe { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
+    @media (max-width: 1260px) {
+      .desktop-controls { display: none; }
+      .compact-controls { display: flex; }
+      .open-link { margin-left: auto; }
+    }
+    @media (max-width: 640px) {
+      .compact-controls label span { display: none; }
+      .open-link { display: none; }
+      .bar { padding: 6px 8px; }
     }
   </style>
 </head>
 <body>
   <header class="bar">
-    <p class="name"><strong>Tegevusteraapia Keskus</strong></p>
-    <div class="group" role="tablist" aria-label="Kastid ja paigutus">
-      <button type="button" role="tab" data-style="a" aria-selected="true">A · Paber</button>
-      <button type="button" role="tab" data-style="b" aria-selected="false" tabindex="-1">B · Raam</button>
-      <button type="button" role="tab" data-style="c" aria-selected="false" tabindex="-1">C · Pehme</button>
-      <button type="button" role="tab" data-style="d" aria-selected="false" tabindex="-1">D · Keskus</button>
+    <div class="name">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <path vector-effect="non-scaling-stroke" d="M3 4.75h18M12 4.75v7.75a6.75 6.75 0 0 0 6.75 6.75H21" />
+        <circle cx="17.75" cy="12.5" r="2" fill="#DCC7A4" stroke="none" />
+      </svg>
+      <span>Tegevusteraapia Keskus</span>
     </div>
-    <div class="group" role="group" aria-label="Värvipalett">
-      <button type="button" data-tone="sinine" aria-pressed="true">Sinine</button>
-      <button type="button" data-tone="savi" aria-pressed="false">Savi</button>
-      <button type="button" data-tone="kivi" aria-pressed="false">Kivi</button>
-      <button type="button" data-tone="ploom" aria-pressed="false">Ploom</button>
+    <div class="desktop-controls">
+      <div class="group" role="tablist" aria-label="Paigutus">
+        <button type="button" role="tab" data-style="a" aria-selected="false" tabindex="-1" title="Rahulik — avatud paigutus ja tasakaalus vahed">A · Rahulik</button>
+        <button type="button" role="tab" data-style="b" aria-selected="true" tabindex="0" title="Raam — selged piirjooned ja kandilisemad nurgad">B · Raam</button>
+        <button type="button" role="tab" data-style="c" aria-selected="false" tabindex="-1" title="Pehme — ümaramad vormid ja keskele joondatud avaleht">C · Pehme</button>
+        <button type="button" role="tab" data-style="d" aria-selected="false" tabindex="-1" title="Keskus — kompaktsem avaleht ja kiire ligipääs teenustele">D · Keskus</button>
+      </div>
+      <div class="group" role="group" aria-label="Värvitoon">
+        <button type="button" class="t-kivi" data-tone="kivi" aria-pressed="true" title="Kivi — söehall, hele lubjakivi ja pronks">Kivi</button>
+        <button type="button" class="t-sinine" data-tone="sinine" aria-pressed="false" title="Läänemeri — sügav meresinine, soe kivi ja põletatud savi">Läänemeri</button>
+        <button type="button" class="t-savi" data-tone="savi" aria-pressed="false" title="Savi — terrakota, linane paber ja sinakashall">Savi</button>
+        <button type="button" class="t-ploom" data-tone="ploom" aria-pressed="false" title="Ploom — tume ploomitoon, soe hall ja seedripruun">Ploom</button>
+        <button type="button" class="t-fjord" data-tone="fjord" aria-pressed="false" title="Põhjala — terasinine, hele kasepuit ja merevaik">Põhjala</button>
+      </div>
+      <div class="group" role="group" aria-label="Kirjatüüp">
+        <button type="button" class="f-plex" data-font="plex" aria-pressed="true" title="IBM Plex Sans — sale ja selge kiri">IBM Plex</button>
+        <button type="button" class="f-instrument" data-font="instrument" aria-pressed="false" title="Instrument Sans — täpne ja kompaktne kiri">Instrument</button>
+        <button type="button" class="f-source" data-font="source" aria-pressed="false" title="Source Sans 3 — avar ja hästi loetav kiri">Source</button>
+        <button type="button" class="f-newsreader" data-font="newsreader" aria-pressed="false" title="Newsreader pealkirjades + IBM Plex Sans põhitekstis">Newsreader</button>
+        <button type="button" class="f-literata" data-font="literata" aria-pressed="false" title="Literata pealkirjades + Source Sans 3 põhitekstis">Literata</button>
+        <button type="button" class="f-bitter" data-font="bitter" aria-pressed="false" title="Bitter pealkirjades + IBM Plex Sans põhitekstis">Bitter</button>
+      </div>
+      <div class="group devices" role="group" aria-label="Vaate laius">
+        <button type="button" data-device="desktop" aria-pressed="true">Arvuti</button>
+        <button type="button" data-device="phone" aria-pressed="false">Telefon</button>
+      </div>
     </div>
-    <div class="group" role="group" aria-label="Font">
-      <button type="button" class="f-source" data-font="source" aria-pressed="true" title="Source Sans 3 — puhas humanistlik sans">Source</button>
-      <button type="button" class="f-rubik" data-font="rubik" aria-pressed="false" title="Rubik — pehme ümarate nurkadega sans">Rubik</button>
-      <button type="button" class="f-lexend" data-font="lexend" aria-pressed="false" title="Lexend — lai ja õhuline kergesti loetav sans">Lexend</button>
-      <button type="button" class="f-literata" data-font="literata" aria-pressed="false" title="Literata + Source Sans 3 — soe raamatulik serif">Literata</button>
-      <button type="button" class="f-fraunces" data-font="fraunces" aria-pressed="false" title="Fraunces (Soft) + Source Sans 3 — pehme orgaaniline serif">Fraunces</button>
-      <button type="button" class="f-bitter" data-font="bitter" aria-pressed="false" title="Bitter + IBM Plex Sans — kindel plaat-serif">Bitter</button>
+    <div class="compact-controls" aria-label="Kujunduse valikud">
+      <label><span>Paigutus</span>
+        <select id="sel-style" aria-label="Paigutus">
+          <option value="a">A · Rahulik</option>
+          <option value="b" selected>B · Raam</option>
+          <option value="c">C · Pehme</option>
+          <option value="d">D · Keskus</option>
+        </select>
+      </label>
+      <label><span>Toon</span>
+        <select id="sel-tone" aria-label="Värvitoon">
+          <option value="kivi" selected>Kivi</option>
+          <option value="sinine">Läänemeri</option>
+          <option value="savi">Savi</option>
+          <option value="ploom">Ploom</option>
+          <option value="fjord">Põhjala</option>
+        </select>
+      </label>
+      <label><span>Kiri</span>
+        <select id="sel-font" aria-label="Kirjatüüp">
+          <option value="plex" selected>IBM Plex</option>
+          <option value="instrument">Instrument</option>
+          <option value="source">Source</option>
+          <option value="newsreader">Newsreader</option>
+          <option value="literata">Literata</option>
+          <option value="bitter">Bitter</option>
+        </select>
+      </label>
     </div>
-    <div class="group devices" role="group" aria-label="Vaate laius">
-      <button type="button" data-device="desktop" aria-pressed="true">Arvuti</button>
-      <button type="button" data-device="phone" aria-pressed="false">Telefon</button>
-    </div>
-    <a id="direct" class="open-link" href="./v5-rahulik/index.html?v=20261126-f2&amp;style=a&amp;tone=sinine&amp;font=source" target="_blank" rel="noopener">Ava eraldi</a>
+    <a id="direct" class="open-link" href="./v5-rahulik/index.html?v=20261227-4&amp;style=b&amp;tone=kivi&amp;font=plex" target="_blank" rel="noopener">Ava eraldi</a>
   </header>
   <main class="stage" id="stage-wrap" data-device="desktop">
-    <iframe id="stage" src="./v5-rahulik/index.html?v=20261126-f2&amp;style=a&amp;tone=sinine&amp;font=source" title="Tegevusteraapia Keskuse prototüüp"></iframe>
+    <iframe id="stage" src="./v5-rahulik/index.html?v=20261227-4&amp;style=b&amp;tone=kivi&amp;font=plex" title="Tegevusteraapia Keskus"></iframe>
   </main>
   <script>
-    const REV = '20261126-f2';
+    const REV = '20261227-4';
     const styles = ['a', 'b', 'c', 'd'];
-    const tones = ['sinine', 'savi', 'kivi', 'ploom'];
-    const fonts = ['source', 'rubik', 'lexend', 'literata', 'fraunces', 'bitter'];
+    const tones = ['kivi', 'sinine', 'savi', 'ploom', 'fjord'];
+    const fonts = ['plex', 'instrument', 'source', 'newsreader', 'literata', 'bitter'];
     const stage = document.getElementById('stage');
     const wrap = document.getElementById('stage-wrap');
     const direct = document.getElementById('direct');
@@ -108,7 +193,28 @@
     const toneBtns = Array.from(document.querySelectorAll('[data-tone][aria-pressed]'));
     const fontBtns = Array.from(document.querySelectorAll('[data-font][aria-pressed]'));
     const deviceBtns = Array.from(document.querySelectorAll('[data-device][aria-pressed]'));
-    let current = { style: 'a', tone: 'sinine', font: 'source', device: 'desktop' };
+    const selStyle = document.getElementById('sel-style');
+    const selTone = document.getElementById('sel-tone');
+    const selFont = document.getElementById('sel-font');
+    let current = { style: 'b', tone: 'kivi', font: 'plex', device: 'desktop' };
+    let childRoute = '';
+
+    function iframeRoute() {
+      try {
+        const hash = stage.contentWindow?.location?.hash || '';
+        if (/^#[a-z-]+$/.test(hash)) {
+          childRoute = hash;
+          return hash;
+        }
+      } catch {}
+      return childRoute;
+    }
+
+    function syncDirectLink(routeHash) {
+      const hash = typeof routeHash === 'string' && /^#[a-z-]+$/.test(routeHash) ? routeHash : iframeRoute();
+      if (hash) childRoute = hash;
+      direct.href = './v5-rahulik/index.html?v=' + REV + '&style=' + current.style + '&tone=' + current.tone + '&font=' + current.font + hash;
+    }
 
     function pushTheme() {
       try {
@@ -120,18 +226,19 @@
         }
       } catch {}
       try {
-        stage.contentWindow?.postMessage({ type: 'ttk-theme', style: current.style, tone: current.tone, font: current.font }, '*');
+        const targetOrigin = location.origin === 'null' ? '*' : location.origin;
+        stage.contentWindow?.postMessage({ type: 'ttk-theme', style: current.style, tone: current.tone, font: current.font }, targetOrigin);
       } catch {}
+      syncDirectLink();
     }
 
     function show(style, tone, font, device) {
-      if (!styles.includes(style)) style = 'a';
-      if (!tones.includes(tone)) tone = 'sinine';
-      if (!fonts.includes(font)) font = 'source';
-      if (device !== 'phone') device = 'desktop';
+      if (!styles.includes(style)) style = 'b';
+      if (!tones.includes(tone)) tone = 'kivi';
+      if (!fonts.includes(font)) font = 'plex';
+      if (device !== 'phone' || window.innerWidth <= 1260) device = 'desktop';
       current = { style, tone, font, device };
-      const url = './v5-rahulik/index.html?v=' + REV + '&style=' + style + '&tone=' + tone + '&font=' + font;
-      direct.href = url;
+      const url = './v5-rahulik/index.html?v=' + REV + '&style=' + style + '&tone=' + tone + '&font=' + font + iframeRoute();
       wrap.dataset.device = device;
       styleTabs.forEach((tab) => {
         const on = tab.dataset.style === style;
@@ -141,18 +248,39 @@
       toneBtns.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.tone === tone)));
       fontBtns.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.font === font)));
       deviceBtns.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.device === device)));
+      selStyle.value = style;
+      selTone.value = tone;
+      selFont.value = font;
       if (!stage.dataset.loaded) {
         stage.dataset.loaded = '1';
         stage.src = url;
       } else {
         pushTheme();
       }
+      syncDirectLink();
       try {
         history.replaceState(null, '', '#' + style + '-' + tone + '-' + font + (device === 'phone' ? '/telefon' : ''));
       } catch {}
     }
 
-    stage.addEventListener('load', pushTheme);
+    stage.addEventListener('load', () => {
+      pushTheme();
+      try {
+        stage.contentWindow?.addEventListener('hashchange', () => syncDirectLink());
+        stage.contentWindow?.addEventListener('popstate', () => syncDirectLink());
+      } catch {}
+    });
+    window.addEventListener('message', (event) => {
+      if (event.source !== stage.contentWindow) return;
+      if (location.origin !== 'null' && event.origin && event.origin !== location.origin) return;
+      const payload = event.data;
+      if (payload && typeof payload === 'object' && payload.type === 'ttk-route' && typeof payload.hash === 'string') {
+        syncDirectLink(payload.hash);
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (current.device === 'phone' && window.innerWidth <= 1260) show(current.style, current.tone, current.font, 'desktop');
+    });
 
     styleTabs.forEach((tab, index) => {
       tab.addEventListener('click', () => show(tab.dataset.style, current.tone, current.font, current.device));
@@ -168,11 +296,14 @@
     toneBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, btn.dataset.tone, current.font, current.device)));
     fontBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, current.tone, btn.dataset.font, current.device)));
     deviceBtns.forEach((btn) => btn.addEventListener('click', () => show(current.style, current.tone, current.font, btn.dataset.device)));
+    selStyle.addEventListener('change', () => show(selStyle.value, current.tone, current.font, current.device));
+    selTone.addEventListener('change', () => show(current.style, selTone.value, current.font, current.device));
+    selFont.addEventListener('change', () => show(current.style, current.tone, selFont.value, current.device));
 
     const raw = location.hash.replace('#', '');
     const [triple = '', view = ''] = raw.split('/');
     const [st, tn, fn] = triple.split('-');
-    show(styles.includes(st) ? st : 'a', tones.includes(tn) ? tn : 'sinine', fonts.includes(fn) ? fn : 'source', view === 'telefon' ? 'phone' : 'desktop');
+    show(styles.includes(st) ? st : 'b', tones.includes(tn) ? tn : 'kivi', fonts.includes(fn) ? fn : 'plex', view === 'telefon' ? 'phone' : 'desktop');
   </script>
 </body>
 </html>
