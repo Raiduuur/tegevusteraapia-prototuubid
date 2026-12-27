@@ -1,6 +1,6 @@
 import type { Course, Product } from "../data/catalog";
 import { AUDIENCES, NEEDS_FITTING, SKA_AIDS_URL, TASKS, tasksFor, TOOL_TRY_NOTE, UNSURE } from "../data/finder";
-import { PHOTOS, portrait } from "../data/photos";
+import { PHOTOS, portrait, productMedia } from "../data/photos";
 import { findPlace, suggestPlaces } from "../data/places";
 import type { AudienceId } from "../data/types";
 import {
@@ -391,7 +391,8 @@ function aidsBand(): string {
       <p class="lead">Terapeutide valitud vahendid ja prinditavad lehed. Iga vahendi juures on kirjas, miks seda soovitame ja kellele see ei sobi.</p>
       <div class="actions">${nav("e-pood", data.products.length ? `Vaata e-poodi (${data.products.length})` : "Vaata e-poodi", "button secondary")}</div>
     </div>
-    ${homeAids().map((product) => `<article class="overview-product no-media">
+    ${homeAids().map((product) => `<article class="overview-product">
+        <button type="button" class="product-thumb-btn" data-action="open-product" data-value="${h(product.id)}" aria-label="Vaata toodet ${h(product.name)}">${productMedia(product)}</button>
         <h3><button type="button" class="product-link" data-action="open-product" data-value="${h(product.id)}" aria-label="Vaata toodet ${h(product.name)}">${h(product.name)}</button></h3>
         <p>${h(product.reason)}</p>
         <p class="overview-caution">${h(product.caution)}</p>
@@ -403,9 +404,12 @@ function aidsBand(): string {
 
 function closingView(): string {
   return `<div class="wrap closing">
-    <section aria-labelledby="founders-title">
-      <h2 id="founders-title">Keskuse lõid tegevusterapeudid Terje ja Kristel</h2>
-      <p>Mõlemad on praktiseerivad tegevusterapeudid, kes on aastaid toetanud nii lapsi, täiskasvanuid kui eakaid ja nende peresid. Keskus koondab kinnitatud spetsialistid, koolitused ja valitud abivahendid ühte kohta.</p>
+    <section class="founders-block" aria-labelledby="founders-title">
+      <img class="photo founders-photo" src="${PHOTOS.founders}" alt="Tegevusterapeudid Terje ja Kristel stuudios" width="640" height="480">
+      <div>
+        <h2 id="founders-title">Keskuse lõid tegevusterapeudid Terje ja Kristel</h2>
+        <p>Mõlemad on praktiseerivad tegevusterapeudid, kes on aastaid toetanud nii lapsi, täiskasvanuid kui eakaid ja nende peresid. Keskus koondab kinnitatud spetsialistid, koolitused ja valitud abivahendid ühte kohta.</p>
+      </div>
     </section>
     <section aria-labelledby="join-title">
       <h2 id="join-title">Olete tegevusterapeut?</h2>

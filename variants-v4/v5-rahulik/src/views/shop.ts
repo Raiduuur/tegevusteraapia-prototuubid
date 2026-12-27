@@ -1,6 +1,6 @@
 import { CATEGORIES, type Product } from "../data/catalog";
 import { AUDIENCES, TASKS, UNSURE } from "../data/finder";
-import { PHOTOS, productMedia } from "../data/photos";
+import { productMedia } from "../data/photos";
 import { data, live, store } from "../model";
 import { btn, euro, h, pageHead } from "../ui";
 
@@ -8,13 +8,6 @@ type Shelf = Product["category"] | "Terapeutide valik";
 export const SHOP_TABS = ["Terapeutide valik", ...CATEGORIES] as const;
 const audienceNames = {
   laps: "lapsed", ise: "täiskasvanud", eakas: "eakad", hooldaja: "hooldajad", asutus: "asutused",
-};
-/** Shelf photos illustrate a category, never a single product. */
-const SHELF_PHOTOS: Record<Product["category"], string> = {
-  "Söömine ja riietumine": PHOTOS.tileCeramic,
-  "Käed ja kirjutamine": PHOTOS.tilePencilsA,
-  "Päevakava ja rahu": PHOTOS.tileTea,
-  "Asutuste komplektid": PHOTOS.tilePencilsB,
 };
 const SHELVES = CATEGORIES.filter((category): category is Product["category"] => category !== "Kõik");
 const fold = (text: string) => text.toLocaleLowerCase("et").normalize("NFD").replace(/\p{Diacritic}/gu, "");
@@ -32,6 +25,7 @@ function productRow(product: Product): string {
   const audience = audienceLine(product);
   const spec = [product.digital ? "<span>Prinditav PDF</span>" : "", h(audience), live && product.safety ? h(product.safety) : ""].filter(Boolean).join(" · ");
   return `<article class="product">
+    <button class="product-thumb-btn" type="button" data-action="open-product" data-value="${h(product.id)}" aria-label="Vaata toodet ${h(product.name)}" aria-haspopup="dialog">${productMedia(product)}</button>
     <div class="product-body">
       <h3><button class="product-name" type="button" data-action="open-product" data-value="${h(product.id)}" aria-label="Vaata toodet ${h(product.name)}" aria-haspopup="dialog">${h(product.name)}</button></h3>
       <p>${h(product.reason)}</p>
@@ -47,12 +41,10 @@ function complianceNote(_products: Product[]): string {
   return "";
 }
 
-function shelf(title: Shelf, products: Product[], showPhoto = true): string {
+function shelf(title: Shelf, products: Product[], _showPhoto = false): string {
   const id = `shelf-${slug(title)}`;
-  const photo = showPhoto && title !== "Terapeutide valik" ? SHELF_PHOTOS[title] : "";
   const showCount = title !== "Terapeutide valik";
   return `<section class="shelf" aria-labelledby="${id}">
-    ${photo ? `<figure class="shelf-lead"><img class="photo" src="${photo}" alt="" width="560" height="700"><figcaption class="caption">Kategooria foto on illustreeriv.</figcaption></figure>` : ""}
     <div class="shelf-body">
       <header class="shelf-head"><h2 id="${id}">${h(title)}</h2>${showCount ? `<p class="num">${countText(products.length)}</p>` : ""}</header>
       <div class="product-grid">${products.map(productRow).join("")}</div>

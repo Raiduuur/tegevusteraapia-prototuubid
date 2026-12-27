@@ -1,4 +1,5 @@
 import { SKA_AIDS_URL } from "../data/finder";
+import { PHOTOS, TECH_PHOTOS } from "../data/photos";
 import { btn, h, nav } from "../ui";
 
 /** Home technology topics. The id travels with the „tech-inquiry“ action so the consultation drawer pre-selects it. */
@@ -67,7 +68,9 @@ const STEPS = [
 
 function topicRow(topic: (typeof TECH_TOPICS)[number]): string {
   const titleId = `tech-${topic.id}`;
+  const photo = TECH_PHOTOS[topic.id];
   return `<article class="tech-item" aria-labelledby="${titleId}">
+    ${photo ? `<img class="photo tech-item-photo" src="${photo}" alt="" width="560" height="420">` : ""}
     <p class="tech-situation">${h(topic.situation)}</p>
     <h3 id="${titleId}">${h(topic.title)}</h3>
     <p class="tech-summary">${h(topic.summary)}</p>
@@ -83,11 +86,14 @@ export function tehnoloogiaView(): string {
       <header class="tech-hero-copy">
         <h1 id="page-title" tabindex="-1">Tehnoloogia abil kauem kodus</h1>
         <p class="lead">Kas teie lähedane kardab üksi kodus kukkuda või unustab vahel ravimeid võtta? Häirenupp, öövalgus või pliidivalvur aitab üksi elaval inimesel kodus kauem iseseisvalt hakkama saada.</p>
+        <div class="tech-principle">
+          <h2>Otsustab inimene, kes selles kodus elab</h2>
+          <p>Tegevusterapeut aitab leida ühe-kaks lihtsat lahendust, mis sobivad inimese igapäevaste harjumustega. Lepime koos kokku, milliseid seadmeid inimene soovib ja kes nende teateid näeb.</p>
+        </div>
       </header>
-      <aside class="tech-principle" aria-label="Põhimõte">
-        <h2>Otsustab inimene, kes selles kodus elab</h2>
-        <p>Tegevusterapeut aitab leida ühe-kaks lihtsat lahendust, mis sobivad inimese igapäevaste harjumustega. Lepime koos kokku, milliseid seadmeid inimene soovib ja kes nende teateid näeb.</p>
-      </aside>
+      <figure class="tech-hero-media">
+        <img class="photo tech-hero-photo" src="${PHOTOS.techHero}" alt="Eakas naine valab koduköögis rahulikult teed, randmel diskreetne häirenupp" width="960" height="540">
+      </figure>
     </div>
     <section class="band band-mist tech-topics" aria-labelledby="tech-topics-title">
       <div class="wrap">
