@@ -108,6 +108,20 @@
     });
   }
 
+  /* ---------- "Tehnoloogia abil kauem kodus" topic pre-selection ---------- */
+  var techForm = document.getElementById("tehnoloogia-vorm");
+  if (techForm) {
+    document.querySelectorAll("[data-tech-topic]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var topic = btn.getAttribute("data-tech-topic");
+        var cb = techForm.querySelector('input[name="teema"][value="' + topic + '"]');
+        if (cb) cb.checked = true;
+        goToHash("nou", true);
+        history.replaceState(null, "", "#nou");
+      });
+    });
+  }
+
   /* ---------- Reveal fields ---------- */
   function syncToggle(cb) {
     var f = document.getElementById(cb.getAttribute("data-toggles"));
