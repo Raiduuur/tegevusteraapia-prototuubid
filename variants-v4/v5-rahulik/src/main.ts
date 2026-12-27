@@ -1,6 +1,7 @@
 import "./styles.css";
 import { TRAINING_AUDIENCES, type Course } from "./data/catalog";
 import { AUDIENCES, TASKS, UNSURE } from "./data/finder";
+import { VALID_LOGOS, wordmarkHtml } from "./data/logos";
 import { findPlace, suggestPlaces } from "./data/places";
 import type { County, Format } from "./data/types";
 import {
@@ -48,17 +49,24 @@ let editing = false;
 let withdrawal: { order: string; email: string; key: string } | undefined;
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
-const wordmark = `<svg class="brand-mark" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path vector-effect="non-scaling-stroke" d="M3 4.75h18M12 4.75v7.75a6.75 6.75 0 0 0 6.75 6.75H21"/><circle class="brand-dot" cx="17.75" cy="12.5" r="2" stroke="none"/></svg><span class="brand-name"><span>Tegevusteraapia</span> <span>Keskus</span></span>`;
+let activeLogo = "1";
+const currentWordmark = () => wordmarkHtml(activeLogo);
 
 const VALID_STYLES = new Set(["a", "b", "c", "d"]);
 const VALID_TONES = new Set(["sinine", "savi", "kivi", "ploom", "fjord"]);
 const VALID_FONTS = new Set(["plex", "newsreader", "source", "literata", "instrument", "bitter"]);
 
-function applyTheme(style?: string | null, tone?: string | null, font?: string | null): void {
+function applyTheme(style?: string | null, tone?: string | null, font?: string | null, logo?: string | null): void {
   const root = document.documentElement;
   root.dataset.style = style && VALID_STYLES.has(style) ? style : "b";
   root.dataset.tone = tone && VALID_TONES.has(tone) ? tone : "kivi";
   root.dataset.font = font && VALID_FONTS.has(font) ? font : "plex";
+  const nextLogo = logo && VALID_LOGOS.has(logo) ? logo : activeLogo;
+  if (nextLogo !== activeLogo) {
+    activeLogo = nextLogo;
+    if (header.innerHTML) renderHeader();
+    if (footer.innerHTML) renderFooter();
+  }
 }
 
 function renderHeader(): void {
@@ -70,7 +78,7 @@ function renderHeader(): void {
       : `<span class="nav-phone num">E–R 9–17 · ${h(helpline)} <span class="demo-tag">Näidis</span></span>`
     : "";
   header.innerHTML = `<div class="wrap header-row">
-    <a class="brand" href="#leia-abi" data-nav="leia-abi">${wordmark}</a>
+    <a class="brand" href="#leia-abi" data-nav="leia-abi">${currentWordmark()}</a>
     <nav id="navigation" class="main-nav ${store.menu ? "is-open" : ""}" aria-label="Peamenüü">${links}${navPhone}</nav>
     <div class="header-actions">
       <button class="cart-header${count ? " has-items" : ""}" type="button" data-action="cart" aria-label="Ostukorv (${count})"><b class="w-long">Ostukorv</b><b class="w-short">Korv</b> <span aria-hidden="true">(${count})</span></button>
@@ -88,7 +96,7 @@ function renderFooter(): void {
   footer.innerHTML = `<div class="wrap">
     <div class="footer-grid">
       <div class="footer-brandcol">
-        <a class="brand" href="#leia-abi" data-nav="leia-abi">${wordmark}</a>
+        <a class="brand" href="#leia-abi" data-nav="leia-abi">${currentWordmark()}</a>
         <p class="footer-about">Tegevusterapeudid, koolitused ja igapäevased abivahendid üle Eesti.</p>
         ${brandPhone}
       </div>
@@ -1070,13 +1078,13 @@ window.addEventListener("hashchange", () => {
   if (Object.hasOwn(VIEWS, hash) && hash !== store.view) navigate(hash as View, false);
 });
 const initialParams = new URLSearchParams(location.search);
-applyTheme(initialParams.get("style"), initialParams.get("tone"), initialParams.get("font"));
+applyTheme(initialParams.get("style"), initialParams.get("tone"), initialParams.get("font"), initialParams.get("logo"));
 window.addEventListener("message", (event) => {
   if (window.parent && window.parent !== window && event.source !== window.parent) return;
   if (location.origin !== "null" && event.origin && event.origin !== location.origin) return;
   const payload = event.data;
   if (payload && typeof payload === "object" && payload.type === "ttk-theme") {
-    applyTheme(payload.style, payload.tone, payload.font);
+    applyTheme(payload.style, payload.tone, payload.font, payload.logo);
   }
 });
 renderFooter();
