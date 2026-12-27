@@ -6,6 +6,7 @@ import {
   type DirectoryProvider, type Region, type VisitSlot,
 } from "../model";
 import { btn, call, euro, fullDate, h, nav, option, pageHead, shortSlot } from "../ui";
+import "./directory-help.css";
 
 const OSM = "https://www.openstreetmap.org/copyright";
 const geob = "https://www.geoboundaries.org/";
@@ -90,7 +91,7 @@ export function slotButton(person: DirectoryProvider, slot: VisitSlot, showPrice
 }
 
 export function credentialsButton(person: DirectoryProvider): string {
-  const label = "Kutse ja isik kontrollitud";
+  const label = live ? "Kutse ja isik kontrollitud" : "Vaata kutse näidist";
   return `<button class="text-button credentials" type="button" data-action="credentials" data-value="${h(person.id)}"
     aria-haspopup="dialog" aria-label="${label}, ${h(person.name)}">${label}</button>`;
 }
@@ -133,25 +134,107 @@ export function providerCard(person: DirectoryProvider, slots: VisitSlot[]): str
   </article>`;
 }
 
+type DirectoryState = typeof store.directory;
+const LANGUAGE_ORDER = ["eesti", "vene", "inglise"];
+const languageLabel = (language: string) => `${language.charAt(0).toLocaleUpperCase("et")}${language.slice(1)} keel`;
+
+function knownLanguages(): string[] {
+  const all = new Set(data.providers.flatMap((person) => person.languages));
+  return [...all].sort((a, b) => {
+    const rank = (language: string) => LANGUAGE_ORDER.includes(language) ? LANGUAGE_ORDER.indexOf(language) : LANGUAGE_ORDER.length;
+    return rank(a) - rank(b) || a.localeCompare(b, "et");
+  });
+}
+
+/** Counts with the model's own filter rules, so recovery hints can never disagree with the list. */
+function countWith(patch: Partial<DirectoryState>): number {
+  const filters = { ...store.directory, ...patch };
+  return directoryProviders(filters.region, filters).length;
+}
+
+/**
+ * Loosens one directory filter. Values: audience, kind, funding, language, week, region (Kogu Eesti) or video (Veebikohtumised).
+ * main.ts calls this for data-action="directory-adjust" and re-renders when it returns true.
+ */
+export function adjustDirectory(value: string): boolean {
+  const filters = store.directory;
+  switch (value) {
+    case "audience": filters.audience = "all"; return true;
+    case "kind": filters.kind = "all"; return true;
+    case "funding": filters.funding = "all"; return true;
+    case "week": filters.week = false; return true;
+    case "region": filters.region = "all"; return true;
+    case "video": filters.region = "video"; return true;
+    case "language": filters.language = "all"; return true;
+    default: return false;
+  }
+}
+
+interface ActiveFilter { id: string; label: string }
+
+function activeFilters(): ActiveFilter[] {
+  const { audience, kind, funding, language, week } = store.directory;
+  const list: ActiveFilter[] = [];
+  if (language !== "all") list.push({ id: "language", label: `${language} keeles` });
+  if (audience !== "all") list.push({ id: "audience", label: AUDIENCES.find((item) => item.id === audience)?.label ?? audience });
+  if (kind !== "all") list.push({ id: "kind", label: KINDS[kind] });
+  if (funding !== "all") list.push({ id: "funding", label: funding });
+  if (week) list.push({ id: "week", label: "7 päeva jooksul" });
+  return list;
+}
+
+function adjustButton(value: string, label: string, ariaLabel: string, css: string): string {
+  return `<button type="button" class="${css}" data-action="directory-adjust" data-value="${h(value)}" aria-label="${h(ariaLabel)}">${label}</button>`;
+}
+
+function activeFilterChips(active: ActiveFilter[]): string {
+  if (!active.length) return "";
+  return `<div class="active-filters" role="group" aria-labelledby="active-filters-title">
+    <span class="active-filters-title" id="active-filters-title">Valitud</span>
+    ${active.map(({ id, label }) => adjustButton(id, `${h(label)}<span class="filter-chip-x" aria-hidden="true">×</span>`, `Eemalda valik: ${label}`, "filter-chip")).join("")}
+  </div>`;
+}
+
+/** Zero results: real counts for each single change that would help, then the full reset. */
+function emptyRecovery(active: ActiveFilter[]): string {
+  const { region, week } = store.directory;
+  const ideas: { value: string; label: string; count: number }[] = active.map(({ id, label }) => ({
+    value: id,
+    label: id === "week" ? "Näita ka hilisemaid aegu" : `Eemalda valik „${label}“`,
+    count: countWith(id === "week" ? { week: false } : { [id]: "all" }),
+  }));
+  if (region !== "all") ideas.push({ value: "region", label: "Otsi kogu Eestist", count: countWith({ region: "all" }) });
+  if (region !== "all" && region !== "video") ideas.push({ value: "video", label: "Vaata veebikohtumisi", count: countWith({ region: "video" }) });
+  const helpful = ideas.filter((idea) => idea.count > 0).sort((a, b) => b.count - a.count).slice(0, 3);
+  const everyone = countWith({ region: "all", audience: "all", kind: "all", funding: "all", language: "all", week: false });
+  const intro = week && active.length === 1 && region === "all"
+    ? "Järgmise 7 päeva jooksul sobivaid aegu ei ole."
+    : "Selle valikuga terapeute ei leitud.";
+  return `<div class="empty directory-empty">
+    <p class="directory-empty-title">${h(intro)}</p>
+    ${helpful.length ? `<p>Need muudatused aitaksid:</p>
+      <ul class="recovery-list">${helpful.map(({ value, label, count }) => `<li>${adjustButton(value, h(label), `${label} (${plural(count, "terapeut", "terapeuti")})`, "text-button recovery-action")}
+        <span class="num" aria-hidden="true">${h(plural(count, "terapeut", "terapeuti"))}</span></li>`).join("")}</ul>` : ""}
+    ${everyone > 0 ? btn(`Tühjenda kõik filtrid (${plural(everyone, "terapeut", "terapeuti")})`, "clear-directory", "", "button secondary small") : ""}
+  </div>`;
+}
+
 export function directoryView(): string {
-  const { region, audience, kind, funding, week, more } = store.directory;
+  const { region, audience, kind, funding, language, week, more } = store.directory;
   const regionLabel = region === "video" ? "Veebikohtumised" : region === "all" ? "Kogu Eesti" : REGIONS[region];
   const secondaryCount = [audience !== "all", kind !== "all", funding !== "all"].filter(Boolean).length;
-  const filters = [
-    AUDIENCES.find((item) => item.id === audience)?.label,
-    kind !== "all" && KINDS[kind],
-    funding !== "all" && funding,
-    week && "7 päeva jooksul",
-  ].filter(Boolean);
+  const active = activeFilters();
+  const filters = active.map((filter) => filter.label);
   const filtered = region !== "all" || filters.length > 0;
   const people = directoryProviders();
   const providers = people
     .map((person) => ({ person, slots: regionSlots(person, region, week) }))
     .sort((a, b) => (a.slots[0]?.at ?? "9999").localeCompare(b.slots[0]?.at ?? "9999") || a.person.name.localeCompare(b.person.name, "et"));
   return `<section class="page directory-page">
-    <div class="wrap">${pageHead("Terapeudid ja Eesti kaart", "Valige piirkond nimekirjast või kaardilt. Esimesena näete terapeute, kelle juurde pääseb kõige varem.", nav("leia-abi", "Aita mul leida õige abi", "button secondary"))}</div>
+    <div class="wrap">${pageHead("Terapeudid ja Eesti kaart", live ? "Valige piirkond ja suhtluskeel. Esimesena näete lähima vaba ajaga terapeute." : "Valige piirkond ja suhtluskeel. Profiilid ja ajad on näidised.", nav("leia-abi", "Aita mul leida õige abi", "button secondary"))}</div>
     <div class="wrap filter-panel" role="group" aria-label="Terapeutide filtrid">
       <label class="filter-primary">Piirkond<select data-filter="region">${option("all", "Kogu Eesti", region)}${option("video", "Veebikohtumised", region)}${Object.entries(REGIONS).map(([id, label]) => option(id, label, region)).join("")}</select></label>
+      <label class="filter-primary filter-language">Suhtluskeel<select data-filter="language">${option("all", "Kõik keeled", language)}${knownLanguages().map((value) => option(value, languageLabel(value), language)).join("")}</select></label>
       <div class="filter-secondary${more ? " is-open" : ""}" id="directory-more-filters">
         <label>Sihtrühm<select data-filter="audience">${option("all", "Kõik", audience)}${AUDIENCES.map((a) => option(a.id, a.label, audience)).join("")}</select></label>
         <label>Pakkuja tüüp<select data-filter="kind">${option("all", "Kõik", kind)}${Object.entries(KINDS).map(([id, value]) => option(id, value, kind)).join("")}</select></label>
@@ -166,7 +249,7 @@ export function directoryView(): string {
       <div class="section-title directory-summary">
         <div class="map-summary" role="status" aria-atomic="true">
           ${region !== "all" ? `<strong>${h(regionLabel)}</strong>` : ""}
-          ${filters.length ? `<span>${h(filters.join(" · "))}</span>` : ""}
+          ${filters.length ? `<span class="visually-hidden">Valitud: ${h(filters.join(", "))}.</span>` : ""}
           <span class="num">${resultCounts(people, region, week)}</span>
         </div>
         <div class="directory-summary-actions">
@@ -174,6 +257,7 @@ export function directoryView(): string {
           ${filtered ? btn("Tühjenda filtrid", "clear-directory", "", "text-button clear-filters") : ""}
         </div>
       </div>
+      ${activeFilterChips(active)}
       <div class="directory-layout">
         <div class="map-panel" id="directory-map" tabindex="-1">
           <div class="map-top">
@@ -194,7 +278,7 @@ export function directoryView(): string {
           </div>
           ${store.availability === "stale" ? `<div class="message"><p>Vabu aegu ei õnnestunud laadida.</p>${btn("Proovi uuesti", "retry-public", "", "text-button")}</div>` : ""}
           ${providers.map(({ person, slots }) => providerCard(person, slots)).join("")}
-          ${!providers.length && store.availability === "fresh" ? `<div class="empty"><p>${week ? "Järgmise 7 päeva jooksul sobivaid aegu ei ole." : "Selle valikuga terapeute ei leitud. Proovige teist piirkonda või tühjendage filtrid."}</p>${week ? btn("Näita hilisemaid aegu", "clear-week", "", "button secondary small") : btn("Tühjenda filtrid", "clear-directory", "", "button secondary small")}</div>` : ""}
+          ${!providers.length && store.availability === "fresh" ? emptyRecovery(active) : ""}
         </section>
       </div>
       <aside class="help-panel"><div><h2>Ei leidnud sobivat aega?</h2><p>Võite küsida terapeutidelt teist aega. Soovi korral märkige, milline päev teile sobiks.</p></div>${btn("Küsi teist aega", "inquiry")}</aside>

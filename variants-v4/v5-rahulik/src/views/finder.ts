@@ -8,6 +8,7 @@ import {
   store, upcomingCourses, type DirectoryProvider, type Region, type VisitSlot,
 } from "../model";
 import { btn, call, euro, fullDate, h, nav } from "../ui";
+import { sheetLinks } from "./conversation";
 import { credentialsButton, estoniaMapSvg, slotButton } from "./directory";
 
 const MODES = [["all", "Kõik"], ["kohal", "Kohapeal"], ["kodu", "Koduvisiit"], ["video", "Videokõne"]] as const;
@@ -48,12 +49,12 @@ function centsSpan(values: number[]): string {
 function heroView(): string {
   return `<div class="wrap hero">
     <header class="hero-copy">
-      <h1 id="page-title" tabindex="-1">Kui igapäevane toiming on raske, aitab tegevusterapeut.</h1>
-      <p class="lead">Koos harjutate söömist, riietumist ja kirjutamist ning otsite viise, kuidas kodus turvalisemalt toime tulla. Valige, mis on praegu raske, ja näete kohe sobivaid terapeute, vabu aegu ja vahendeid.</p>
+      <h1 id="page-title" tabindex="-1">Mis on teie päevas raskeks muutunud?</h1>
+      <p class="lead">Laps ei saa jopel lukku kinni. Pärast haigust on raske süüa teha. Tegevusterapeudiga saate proovida, mis teeks selle lihtsamaks.</p>
       <div class="hero-links">
         <button type="button" class="button primary" data-finder-start>Leia sobiv abi</button>
-        <button type="button" class="text-button" data-finder-jump>Vaata lähimaid vabu aegu</button>
-        ${btn("Ava Eesti kaart", "directory-region", "all", "text-button")}
+        ${btn("Ma ei tea, kust alustada", "conversation", "", "text-button")}
+        <button type="button" class="text-button" data-finder-jump>Vabad ajad</button>
       </div>
     </header>
     <div class="hero-photos">
@@ -109,6 +110,7 @@ function filterView(): string {
   return `<fieldset class="match-filter">
     <legend>Kohtumisviis</legend>
     <div class="wizard-modes">${MODES.map(([id, label]) => choice("format", id, label, format)).join("")}</div>
+    <p class="wizard-hint-inline format-note" id="format-note" hidden>See tegevus vajab kohtumist kohapeal või kodus. Videokõnet selleks valida ei saa.</p>
     <div class="wizard-region"${hasPlace(format) ? "" : " hidden"}>
       <label for="wizard-place">Linn või vald</label>
       <input type="search" id="wizard-place" value="${h(place)}" list="wizard-places" autocomplete="off"
@@ -124,7 +126,7 @@ function filterView(): string {
 function disclosure(): string {
   return live
     ? "Kinnitatud tegevusterapeudid. Iga aja juures on kohtumise hind."
-    : 'Kinnitatud tegevusterapeudid. Iga aja juures on kohtumise hind. <span class="demo-tag">Näidis</span>';
+    : 'Näidisajad ja -hinnad. Siin saate broneerimist proovida.';
 }
 
 function availabilityNotice(): string {
@@ -138,9 +140,19 @@ function availabilityNotice(): string {
 function emptyMessage(what: string): string {
   const { format, place } = store.finder;
   const town = hasPlace(format) ? findPlace(place) : undefined;
-  if (town) return `Kohas „${town.name}” ${what} praegu ei leidu. Valige teine kohtumisviis või koht.`;
+  if (town) return `Valitud piirkond on ${town.name}. Siin ${what} praegu ei ole.`;
   if (format !== "all") return `Selle kohtumisviisiga ${what} praegu ei leidu. Valige teine kohtumisviis.`;
-  return `Selle valikuga ${what} praegu ei leidu. Saatke terapeutidele ajapäring kaardi lehelt.`;
+  return `Selle valikuga ${what} praegu ei leidu.`;
+}
+
+function emptyResult(what: string): string {
+  const { format, place } = store.finder;
+  return `<div class="result-empty">
+    <p>${h(emptyMessage(what))}</p>
+    ${findPlace(place) ? btn("Otsi kogu Eestist", "finder-widen", "place", "text-button") : ""}
+    ${format !== "all" ? btn("Näita kõiki kohtumisviise", "finder-widen", "format", "text-button") : ""}
+    ${btn("Kust veel abi küsida?", "conversation", "", "text-button")}
+  </div>`;
 }
 
 /** The headline price covers exactly the times this visitor can pick; each button repeats its own price. */
@@ -166,7 +178,7 @@ function personRow(person: DirectoryProvider, slots: VisitSlot[], kind: "next-pe
     <div class="person-info">${name}<p>${h(personOrg(person))}</p>${matched ? credentialsButton(person) : ""}</div>
     ${visitPrice(person, slots)}
     <div class="person-slots">${slots.length
-      ? `<div class="slot-list">${slots.slice(0, 3).map((slot) => slotButton(person, slot)).join("")}</div>${matched && slots.length > 3 ? btn("Vaata teisi aegu", "provider-slots", person.id, "text-button") : ""}`
+      ? `<div class="slot-list">${slots.slice(0, 3).map((slot) => slotButton(person, slot)).join("")}</div>${slots.length > 3 ? btn("Vaata teisi aegu", "provider-slots", person.id, "text-button") : ""}`
       : noSlots}</div>
   </article>`;
 }
@@ -229,8 +241,13 @@ function matchedPreview(): Preview {
   return {
     content: `<div class="panel match-panel">
       <div class="result-intro">
-        <h2 id="wizard-preview-title" tabindex="-1">Teie valikule sobiv abi</h2>
+        <h2 id="wizard-preview-title" tabindex="-1">${task.id === UNSURE.id ? "Alustame ühest vestlusest" : "Teie valikule sobiv abi"}</h2>
         <p>${h(task.result)}</p>
+        <div class="worksheet-links">
+          ${btn(task.id === UNSURE.id ? "Kelle poole pöörduda ja mida öelda?" : "Valmistu vestluseks", "conversation", "", "text-button")}
+          ${task.id === "eakas-haiglast" ? btn("Esimese õhtu plaan", "conversation", "koju", "text-button") : ""}
+          ${task.id === "hooldaja-koormus" ? btn("Hooldaja varuplaan", "conversation", "asendaja", "text-button") : ""}
+        </div>
       </div>
       ${placeFallback}
       ${institution ? coursesResult(courses, true) : ""}
@@ -239,11 +256,11 @@ function matchedPreview(): Preview {
         ${shown.length ? `<p class="caption">${disclosure()}</p>` : ""}
         ${notice}
         ${shown.length ? `<div class="next-list">${shown.map((person) => personRow(person, selectedFinderSlots(person), "provider-card")).join("")}</div>`
-          : notice ? "" : `<p class="result-empty">${h(emptyMessage("terapeuti"))}</p>`}
+          : notice ? "" : emptyResult("terapeuti")}
         ${task.id === UNSURE.id ? unsureAdvice() : ""}
       </section>
-      ${toolsResult(task.tools)}
-      ${!institution && courses.length ? coursesResult(courses, false) : ""}
+      ${task.tools.length && task.id !== UNSURE.id ? toolsResult(task.tools) : ""}
+      ${!institution && task.id !== UNSURE.id && courses.length ? coursesResult(courses, false) : ""}
     </div>`,
     status: notice && !shown.length ? "" : `${task.result} ${count}`,
   };
@@ -260,7 +277,7 @@ function nextPreview(): Preview {
   const placeFallback = unresolvedPlaceNotice();
   const list = next.length
     ? `<div class="next-list">${next.map(({ person, slots }) => personRow(person, slots, "next-person")).join("")}</div>`
-    : `<p class="result-empty">${h(emptyMessage("vabu aegu"))}</p>`;
+    : emptyResult("vabu aegu");
   const intro = audience
     ? `<p>Teie valik: ${h(audienceLabel(audience))}. Valige ka toiming ja näitame täpsemalt sobivat abi.</p>`
     : "";
@@ -290,25 +307,28 @@ function visitBand(): string {
   const cents = [...providers.map((person) => person.visit.price * 100), ...slots.map((slot) => slot.cents)];
   const minutes = [...providers.map((person) => person.visit.minutes), ...slots.map((slot) => slot.minutes)];
   const facts = providers.length
-    ? `<p class="visit-facts">Esimene kohtumine kestab <strong class="num">${span(minutes, " minutit")}</strong> ja maksab <strong class="num">${centsSpan(cents)}</strong>. Tasulisele vastuvõtule saab tulla saatekirjata. ${nav("terapeudid", "Vaata terapeute rahastuse järgi")}</p>`
+    ? `<p class="visit-facts">Esimene kohtumine kestab <strong class="num">${span(minutes, " minutit")}</strong> ja maksab <strong class="num">${centsSpan(cents)}</strong>. Enne broneerimist küsige, kas vajate saatekirja. ${nav("terapeudid", "Vaata terapeute rahastuse järgi")}</p>`
     : "";
   const callAside = helpline
     ? live
       ? `<aside class="help-call" aria-label="Nõu telefoni teel">
           <h3>Ei tea, kust alustada?</h3>
-          <p>Helistage E–R 9–17 telefoni teel ja aitame valida sobiva terapeudi või koolituse.</p>
+          <p>Helistage meile ja aitame valida sobiva terapeudi või koolituse.</p>
           <a class="help-call-phone num" href="tel:${helpline.replace(/\s/g, "")}">${h(helpline)}</a>
         </aside>`
-      : `<aside class="help-call" aria-label="Nõu telefoni teel">
-          <h3>Ei tea, kust alustada?</h3>
-          <p>Helistage E–R 9–17 telefoni teel ja aitame valida sobiva terapeudi või koolituse.</p>
-          <p class="help-call-phone num">${h(helpline)} <span class="demo-tag">Näidis</span></p>
+      : `<aside class="help-call" aria-label="Vestluseks valmistumine">
+          <h3>Mida terapeudilt küsida?</h3>
+          <p>Võtke vestlusele kaasa üks näide oma päevast. Küsimused saate ka välja printida.</p>
+          <div class="worksheet-links">
+            ${btn("Ava vestlusleht", "conversation", "", "text-button")}
+            ${sheetLinks()}
+          </div>
         </aside>`
     : "";
   return `<section class="band band-mist" aria-labelledby="visit-title"><div class="wrap visit">
     <div>
       <h2 id="visit-title">Mis esimesel kohtumisel juhtub?</h2>
-      <p class="lead">Rahulik vestlus ja proovimine. Diagnoosi ega saatekirja ei ole vaja.</p>
+      <p class="lead">Rääkige ühest hetkest oma päevas. Kõike ei pea oskama kohe sõnadesse panna.</p>
       ${callAside}
     </div>
     <div>
@@ -405,7 +425,7 @@ function aidsBand(): string {
 function closingView(): string {
   return `<div class="wrap closing">
     <section class="founders-block" aria-labelledby="founders-title">
-      <img class="photo founders-photo" src="${PHOTOS.founders}" alt="Tegevusterapeudid Terje ja Kristel stuudios" width="640" height="480">
+      <img class="photo founders-photo" src="${PHOTOS.founders}" alt="" width="640" height="480">
       <div>
         <h2 id="founders-title">Keskuse lõid tegevusterapeudid Terje ja Kristel</h2>
         <p>Mõlemad on praktiseerivad tegevusterapeudid, kes on aastaid toetanud nii lapsi, täiskasvanuid kui eakaid ja nende peresid. Keskus koondab kinnitatud spetsialistid, koolitused ja valitud abivahendid ühte kohta.</p>
@@ -494,6 +514,15 @@ class InstantMatchFinder extends HTMLElement {
 
   #onClick = (event: Event): void => {
     const target = event.target instanceof Element ? event.target : undefined;
+    const widen = target?.closest<HTMLElement>("[data-action=finder-widen]");
+    if (widen) {
+      store.finder.place = "";
+      if (widen.dataset.value === "format") store.finder.format = "all";
+      this.#updateControls();
+      this.#updateResults();
+      this.#part("#wizard-preview-title").focus();
+      return;
+    }
     if (target?.closest("[data-action=finder-reset]")) {
       // Handled here so the visitor returns to the first question, not to the top of the page.
       event.stopPropagation();
@@ -527,6 +556,11 @@ class InstantMatchFinder extends HTMLElement {
 
   /** Brings every control in line with the store without rebuilding the field in use. */
   #updateControls(): void {
+    const videoBlocked = TASKS.some((item) => item.id === store.finder.task && !item.videoOk);
+    if (videoBlocked && store.finder.format === "video") store.finder.format = "all";
+    const video = this.#part<HTMLInputElement>('input[name="format"][value="video"]');
+    video.disabled = videoBlocked;
+    this.#part("#format-note").hidden = !videoBlocked;
     const { audience, task, format, place } = store.finder;
     if (this.#tasksFor !== audience) {
       const tasks = this.#part("[data-wizard-tasks]");

@@ -134,6 +134,15 @@ export const TASKS: readonly Task[] = [
     tags: ["paevakava"],
     videoOk: true,
   },
+  {
+    id: "ise-vasimus",
+    audience: "ise",
+    label: "Väsin nii kiiresti, et igapäevased asjad jäävad pooleli.",
+    result: "Valite koos terapeudiga ühe olulise tegevuse ja arutate, kuidas jagada seda väiksemateks osadeks ning millal puhata.",
+    tools: [],
+    tags: ["paevakava"],
+    videoOk: true,
+  },
   // Eakale lähedasele
   {
     id: "eakas-vannituba",
@@ -223,6 +232,15 @@ export const TASKS: readonly Task[] = [
     label: "Ma ei oska lähedase päeva nii seada, et ta saaks ise rohkem kaasa teha.",
     result: "Tegevusteraapias jagate ühe päevatoimingu sammudeks ja vaatate, millised neist saab lähedane ise teha.",
     tools: ["Piltidega päevakava", "Suure kirjaga kell", "Tegevuste nimekiri"],
+    tags: ["paevakava"],
+    videoOk: true,
+  },
+  {
+    id: "hooldaja-koormus",
+    audience: "hooldaja",
+    label: "Ma ei jaksa enam lähedase eest üksi hoolitseda.",
+    result: "Alustada võib sellest, millal teil endal on kõige raskem. Terapeudiga saate arutada, mida igapäevases hoolduses muuta. Lisaabi kohta küsige oma linna või valla sotsiaaltöötajalt.",
+    tools: [],
     tags: ["paevakava"],
     videoOk: true,
   },

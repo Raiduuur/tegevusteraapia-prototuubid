@@ -1,0 +1,25 @@
+/* E-pood: plain-language search help, need chips, empty state and product kind. */
+.shop-search-hint { flex: 1 1 100%; order: 2; margin: -4px 0 0; color: var(--muted); font-size: .84rem; }
+.shop-tools .check-line { order: 3; }
+.shop-tools .shop-count { order: 4; }
+.shop-tools > .shop-needs { order: 5; flex: 1 1 100%; }
+
+.shop-needs summary { color: var(--brand); font-size: .9rem; font-weight: 500; padding-block: 9px; cursor: pointer; }
+.shop-choices { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 4px; }
+.shop-need {
+  min-height: 44px; padding: 4px 13px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font-size: .86rem; font-weight: 500; cursor: pointer;
+}
+.shop-need:hover { border-color: var(--brand); color: var(--brand-strong); }
+.shop-need:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.shop-empty { display: grid; gap: 12px; max-width: 46rem; }
+.shop-empty p { margin: 0; }
+.shop-empty-title { color: var(--ink); font-weight: 600; }
+.shop-empty-ways { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.shop-empty .shop-empty-ways .text-button { margin-top: 0; }
+.shop-empty-help { padding-top: 12px; border-top: 1px solid var(--line); }
+
+.product-spec .product-kind { font-weight: 600; }
+.product-spec .product-kind.is-pdf { color: var(--clay); }
+.product-spec .product-kind.is-object { color: var(--brand-strong); }

@@ -822,8 +822,7 @@ select { appearance: none; padding-right: 34px; background-image: linear-gradien
   .cart-header, .menu-toggle { padding-inline: 10px; font-size: .84rem; }
   .tile-buy .button { flex: 1 1 100%; }
   .town-chips { grid-template-columns: minmax(0, 1fr); }
-  .slot-list { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 2px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-  .slot-list .slot { flex: 0 0 auto; }
+  .slot-list .slot { flex: 1 1 128px; text-align: center; }
 }
 @media (max-width: 350px) {
   .w-long { display: none; }
@@ -1255,4 +1254,54 @@ select { appearance: none; padding-right: 34px; background-image: linear-gradien
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* A short conversation guide, also used without any finder answers. */
+.conversation { overflow-wrap: anywhere; }
+.conversation blockquote {
+  margin: 16px 0 0;
+  padding: 18px 20px;
+  background: var(--mist);
+  border-radius: var(--r-md);
+  font: 500 1.14rem/1.45 var(--head);
+}
+.conversation h3 { margin-top: 24px; font-size: 1.1rem; }
+.conversation p + p, .conversation h3 + p, .conversation li + li { margin-top: 8px; }
+.conversation ul { padding-inline-start: 1.2em; margin: 8px 0 20px; }
+.conversation .button { margin-top: 12px; }
+.paper-notes { display: none; }
+.hero-links .text-button, .result-intro .text-button { min-height: 44px; }
+.wizard-modes .wizard-choice:has(:disabled) { opacity: .6; }
+.wizard-modes input:disabled { cursor: not-allowed; }
+.match-filter .format-note { flex-basis: 100%; }
+.result-empty .text-button { min-height: 44px; margin-right: 1em; }
+@media print {
+  html:has(.conversation), body:has(.conversation) { overflow: visible; background: white; font-size: 12pt; }
+  body:has(.conversation) > :not(#drawer), .drawer:has(.conversation) button,
+  .conversation .small-print { display: none; }
+  .drawer:has(.conversation)::backdrop { background: transparent; }
+  .drawer:has(.conversation) {
+    position: static; width: auto; height: auto; overflow: visible;
+    box-shadow: none; background: white; padding: 0;
+  }
+  .drawer:has(.conversation) .drawer-head { position: static; }
+  .conversation .paper-notes { display: block; border-bottom: 1px solid; padding-bottom: 5em; }
+  .conversation blockquote { padding: 0; background: white; }
+}
+.visit-receipts {
+  display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center;
+  padding-block: 12px; border-bottom: 1px solid var(--line);
+}
+.visit-receipts span { color: var(--muted); font-size: .86rem; }
+.visit-receipts button { min-height: 44px; scroll-margin-block: 110px; }
+.conversation a[href^="tel:"] { white-space: nowrap; }
+.worksheet-links { display: flex; flex-wrap: wrap; column-gap: 22px; }
+.worksheet-links h3 { width: 100%; }
+.worksheet-links .text-button, .worksheet .text-button { min-height: 44px; }
+.worksheet h3 { margin-top: 0; font-size: 1.32rem; }
+.worksheet ol { padding-left: 1.25em; }
+.worksheet .text-button { display: block; margin-top: 12px; }
+@media print {
+  .conversation .worksheet-links { display: none; }
+  .worksheet li { padding-bottom: 4.7em; border-bottom: 1px solid var(--muted); }
 }

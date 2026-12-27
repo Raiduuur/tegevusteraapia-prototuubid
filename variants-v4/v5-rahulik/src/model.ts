@@ -70,7 +70,7 @@ const INITIAL_COURSES = COURSES.map((course) => ({ ...course, date: shiftIsoDate
 export const store = {
   view: "leia-abi" as View,
   finder: newFinder(),
-  directory: { region: "all" as Region, audience: "all" as AudienceId | "all", kind: "all" as ProviderKind | "all", funding: "all" as Funding, week: false, more: false },
+  directory: { language: "all", region: "all" as Region, audience: "all" as AudienceId | "all", kind: "all" as ProviderKind | "all", funding: "all" as Funding, week: false, more: false },
   calendar: { month: live ? today().slice(0, 7) : (INITIAL_COURSES[0]?.date.slice(0, 7) ?? today().slice(0, 7)), audience: "Kõik" as TrainingAudience, selected: "kirjutamine" },
   shop: { category: "Terapeutide valik" as "Terapeutide valik" | (typeof CATEGORIES)[number], more: false, query: "", pdf: false },
   cart: new Map<string, number>(),
@@ -159,11 +159,12 @@ export function regionSlots(provider: DirectoryProvider, region: Region, week = 
     region === "all" || region === "video" || providerCovers(provider, region, slot.format) && slot.format !== "video");
 }
 
-export function directoryProviders(region = store.directory.region): DirectoryProvider[] {
-  const { audience, kind, funding, week } = store.directory;
+export function directoryProviders(region = store.directory.region, filters = store.directory): DirectoryProvider[] {
+  const { audience, kind, funding, week, language } = filters;
   return data.providers.filter((provider) =>
     providerCovers(provider, region)
     && (audience === "all" || provider.audiences.includes(audience))
+    && (language === "all" || provider.languages.includes(language))
     && (kind === "all" || provider.kind === kind)
     && (funding === "all" || funding === "Tasuline" && provider.visit.price > 0 || funding !== "Tasuline" && provider.funding.includes(funding))
     && (!week || regionSlots(provider, region, true).length > 0));
@@ -220,7 +221,7 @@ export function finderRegionLabel(): string {
 
 /** Opens the directory with a single, clean region filter (used by overview town chips). */
 export function presetDirectory(region: Region): void {
-  store.directory = { region, audience: "all", kind: "all", funding: "all", week: false, more: false };
+  store.directory = { language: "all", region, audience: "all", kind: "all", funding: "all", week: false, more: false };
 }
 
 /** Opens the training calendar on the exact month and course, keeping a compatible audience filter. */

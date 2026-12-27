@@ -11,7 +11,8 @@ import {
 } from "./model";
 import { btn, euro, fullDate, h, nav, shortSlot } from "./ui";
 import { calendarView, courseDetail } from "./views/calendar";
-import { directoryView } from "./views/directory";
+import { paperGuide } from "./views/conversation";
+import { adjustDirectory, directoryView } from "./views/directory";
 import { finderView } from "./views/finder";
 import { productDetail, SHOP_TABS, shopCount, shopResults, shopView } from "./views/shop";
 import { authStart, demoRegistry, staffView } from "./views/staff";
@@ -44,6 +45,8 @@ let previousFocus: Element | null = null;
 let drawerMode = "";
 let toastTimer: number | undefined;
 let booking: { slot: VisitSlot; booker?: Booker; receipt?: Receipt; key: string } | undefined;
+// Only the receipt and public slot survive a closed drawer, never the booking form.
+const receipts = new Map<string, { slot: VisitSlot; receipt: Receipt }>();
 let demoChallenge: { method: string; plan: string; code: string; registry: boolean; expiresAt: number } | undefined;
 let editing = false;
 let withdrawal: { order: string; email: string; key: string } | undefined;
@@ -101,7 +104,7 @@ function renderFooter(): void {
         ${brandPhone}
       </div>
       <nav class="footer-col" aria-label="Abiotsijale"><h3>Abiotsijale</h3><ul>
-        <li>${nav("leia-abi", "Leia abi", "")}</li><li>${nav("terapeudid", "Terapeudid ja kaart", "")}</li><li>${nav("e-pood", "E-pood", "")}</li><li>${nav("tehnoloogia", "Tehnoloogia abil kauem kodus", "")}</li>
+        <li>${btn("Kuidas abi küsida?", "conversation", "", "footer-link")}</li><li>${nav("leia-abi", "Leia abi", "")}</li><li>${nav("terapeudid", "Terapeudid ja kaart", "")}</li><li>${nav("e-pood", "E-pood", "")}</li><li>${nav("tehnoloogia", "Tehnoloogia abil kauem kodus", "")}</li>
       </ul></nav>
       <nav class="footer-col" aria-label="Asutusele"><h3>Asutusele</h3><ul>
         <li>${nav("koolituskalender", "Koolituskalender", "")}</li>
@@ -114,7 +117,7 @@ function renderFooter(): void {
         <li>${btn("Taganemisavaldus", "withdraw", "", "footer-link")}</li>
       </ul></div>
     </div>
-    ${live ? "" : '<p class="footer-note">Näidisandmed. Terapeutide nimed, kontaktid ja vastuvõtuajad on näidised. Broneeringuid, tellimusi ega registrikontrolle päriselt ei tehta.</p>'}
+    ${live ? "" : '<p class="footer-note">Näidisandmed. Nimed, kontaktid ja ajad on näited. Fotod on illustratiivsed. Broneeringuid, tellimusi ega registrikontrolle päriselt ei tehta.</p>'}
   </div>`;
 }
 
@@ -133,7 +136,13 @@ function equivalent(element: Element | null, scope: ParentNode): HTMLElement | S
 
 function renderContent(focus?: "page" | "wizard" | "restore"): void {
   const prior = document.activeElement;
-  main.innerHTML = layouts[store.view]();
+  const visits = [...receipts.values()].map(({ slot, receipt }) =>
+    btn(`${shortSlot(slot.at)} · ${providerById(slot.providerId)?.name ?? FORMATS[slot.format]}`, "open-receipt", receipt.reference, "text-button")
+  ).join("");
+  main.innerHTML = (visits ? `<aside class="wrap visit-receipts" aria-label="Minu ajad">
+    <strong>${live ? "Minu ajad" : "Minu näidisajad"}</strong>${visits}
+    <span>Siit saate aega vaadata või tühistada kuni lehe uuesti laadimiseni.</span>
+  </aside>` : "") + layouts[store.view]();
   document.title = store.view === "leia-abi" && store.finder.step > 1
     ? (store.finder.step === 4 ? "Sobivad võimalused" : `Abi leidmine, ${store.finder.step}. samm`) + " | Tegevusteraapia Keskus"
     : `${VIEWS[store.view]} | Tegevusteraapia Keskus`;
@@ -183,7 +192,7 @@ drawer.addEventListener("close", () => {
   drawer.replaceChildren();
   const destination = (previousFocus?.isConnected ? previousFocus : equivalent(previousFocus, document))
     ?? document.querySelector<HTMLElement>("#page-title");
-  if (destination instanceof HTMLElement || destination instanceof SVGElement) destination.focus({ preventScroll: true });
+  if (destination instanceof HTMLElement || destination instanceof SVGElement) destination.focus({ preventScroll: !destination.matches("[data-action=open-receipt]") });
   previousFocus = null;
   booking = undefined;
   demoChallenge = undefined;
@@ -248,6 +257,12 @@ function changeFinderStep(step: number): void {
 function startBooking(slot: VisitSlot): void {
   booking = { slot, key: transactionKey() };
   openDrawer("Kontrollige aega ja jätke kontakt", bookingForm(slot), "booking");
+}
+
+function showReceipt(slot: VisitSlot, receipt: Receipt): void {
+  const title = receipt.status === "pending" ? (live ? "Ajasoov on saadetud" : "Näidissoov on tehtud")
+    : live ? "Aeg on broneeritud" : "Näidisaeg on broneeritud";
+  openDrawer(title, bookingReceipt(slot, receipt), "booking-receipt");
 }
 
 function altSlots(message = ""): void {
@@ -346,6 +361,8 @@ function action(name: string, value: string, origin: Element): void {
       else equivalent(origin, header)?.focus();
       break;
     case "close": drawer.close(); break;
+    case "conversation": openDrawer(value ? "Prinditav tööleht" : "Kuidas abi küsida?", paperGuide(value), "conversation"); break;
+    case "print-conversation": if (drawerMode === "conversation") window.print(); break;
     case "wizard-back": changeFinderStep(store.finder.step - 1); break;
     case "wizard-step": {
       const step = Number(value);
@@ -397,9 +414,12 @@ function action(name: string, value: string, origin: Element): void {
       }
       break;
     }
+    case "directory-adjust":
     case "clear-directory":
-      store.directory = { region: "all", audience: "all", kind: "all", funding: "all", week: false, more: false };
-      renderContent("page");
+      if (name === "clear-directory") presetDirectory("all");
+      else if (!adjustDirectory(value)) break;
+      renderContent();
+      node<HTMLElement>("#directory-list").focus();
       break;
     case "clear-week":
       store.directory.week = false;
@@ -427,6 +447,14 @@ function action(name: string, value: string, origin: Element): void {
     case "withdraw-edit":
       if (withdrawal) openDrawer("Taganemisavaldus", formDrawer("withdraw", withdrawal.order, undefined, undefined, withdrawal.email), "withdraw");
       break;
+    case "open-receipt": {
+      const entry = receipts.get(value);
+      if (entry) {
+        booking = { ...entry, key: transactionKey() };
+        showReceipt(entry.slot, entry.receipt);
+      }
+      break;
+    }
     case "cancel-booking": void cancelBooking(); break;
     case "download-ics": if (booking?.receipt) downloadVisit(booking.slot, booking.receipt); break;
     case "provider-slots":
@@ -468,14 +496,26 @@ function action(name: string, value: string, origin: Element): void {
         }
       }
       break;
+    case "shop-need":
     case "shop-clear": {
-      store.shop.query = "";
+      store.shop.query = name === "shop-need" ? value : "";
+      if (name === "shop-need") {
+        store.shop.category = "Kõik";
+        node<HTMLDetailsElement>(".shop-needs").open = false;
+      }
       const search = document.querySelector<HTMLInputElement>("#shop-search");
-      if (search) search.value = "";
+      if (search) search.value = store.shop.query;
       updateShopResults();
       search?.focus();
       break;
     }
+    case "shop-show-objects":
+      store.shop.pdf = false;
+      node<HTMLInputElement>("#shop-pdf").checked = false;
+      if (value === "all") store.shop.category = "Kõik";
+      updateShopResults();
+      node<HTMLElement>("#shop-results").focus();
+      break;
     case "more-products":
       store.shop.category = store.shop.category === "Kõik" ? "Terapeutide valik" : "Kõik";
       renderContent();
@@ -499,7 +539,7 @@ function action(name: string, value: string, origin: Element): void {
     case "tech-inquiry": openActionForm(name, value); break;
     case "privacy":
       captureBookingDraft();
-      openDrawer("Kuidas teie andmeid kasutame?", `<div class="prose"><p>Abiotsija valikuid hoitakse lehe mälus. Valikud kustuvad, kui sulgete lehe, lahkute abiotsijast või broneerite aja.</p><p>${live ? "Aja broneerimisel edastame valitud aja viite, nime ja ühe kontaktandme. Teenuseosutaja kasutab andmeid broneeringu ja kinnituse jaoks." : "Näidisvorme saab proovida väljamõeldud andmetega. Andmeid teenuseosutajale ei saadeta."}</p>${booking && !booking.receipt ? btn("Tagasi aja juurde", "back-to-booking", "", "button secondary") : ""}</div>`, "privacy");
+      openDrawer("Kuidas teie andmeid kasutame?", `<div class="prose"><p>Abiotsija valikuid hoitakse lehe mälus. Valikud kustuvad, kui sulgete lehe, lahkute abiotsijast või broneerite aja.</p><p>${live ? "Aja broneerimisel edastame valitud aja viite, nime ja ühe kontaktandme. Teenuseosutaja kasutab andmeid broneeringu ja kinnituse jaoks." : "Kasutage näidisvormides väljamõeldud andmeid. Midagi ei saadeta. Avatud leht jätab meelde broneeringu viite ja aja. Nime ega kontakti broneeringute loendis ei hoita."}</p>${booking && !booking.receipt ? btn("Tagasi aja juurde", "back-to-booking", "", "button secondary") : ""}</div>`, "privacy");
       break;
     case "back-to-booking":
       if (booking) openDrawer("Kontrollige aega ja jätke kontakt", bookingForm(booking.slot, booking.booker), "booking");
@@ -522,8 +562,9 @@ function openProviderInfo(name: string, id: string): void {
     openDrawer("Vabad ajad", `${bookingWho(person)}<div class="slot-list">${permitted.map((candidate) => `<button type="button" class="slot" data-action="book" data-value="${h(candidate.id)}">${shortSlot(candidate.at)}<small>${FORMATS[candidate.format]} · ${euro(candidate.cents)}</small></button>`).join("")}</div>`);
   } else {
     openDrawer("Terapeudi kontaktid", `${bookingWho(person)}${live
-      ? `<p>${h(person.contact.phone)}<br>${h(person.contact.email)}<br>${h(person.contact.hours)}</p>`
-      : ""}${btn("Saada ajapäring", "inquiry")}`);
+      ? `<p><a class="text-link" href="${h(tel(person.contact.phone))}">${h(person.contact.phone)}</a><br><a class="text-link" href="mailto:${h(person.contact.email)}">${h(person.contact.email)}</a><br>${h(person.contact.hours)}</p>`
+      : "<p>See on näidisprofiil. Terapeudiga siin ühendust võtta ei saa.</p>"}
+      ${store.view === "terapeudid" ? btn("Küsi aega piirkonna terapeutidelt", "inquiry") : nav("terapeudid", "Vali kaardilt piirkond ajapäringuks")}${btn("Kuidas abi küsida?", "conversation", "", "text-button")}`);
   }
 }
 
@@ -550,9 +591,10 @@ function changeQuantity(name: string, value: string, origin: Element): void {
 
 async function submitBooking(form: HTMLFormElement): Promise<void> {
   if (!booking || booking.receipt) return;
-  const accepted = bookerFrom(new FormData(form));
+  const values = new FormData(form);
+  const accepted = bookerFrom(values);
   if (typeof accepted === "string") {
-    formProblem(form, accepted, accepted === sensitiveError ? undefined : accepted === "Sisestage oma nimi." ? "name" : "contact");
+    formProblem(form, accepted, protectedDetail(read(values, "name")) || accepted === "Sisestage oma nimi." ? "name" : "contact");
     return;
   }
   const current = booking;
@@ -576,7 +618,7 @@ async function submitBooking(form: HTMLFormElement): Promise<void> {
         }
         if (!["pending", "confirmed"].includes(receipt.status) || !receipt.reference) throw new ServiceError(502);
       } else {
-        if (slot.demoTaken || !data.slots.some((candidate) => candidate.id === slot.id)) throw new ServiceError(409);
+        if (slot.demoTaken || !slotsFor(slot.providerId).some((candidate) => candidate.id === slot.id)) throw new ServiceError(409);
         receipt = { status: slot.requestOnly ? "pending" : "confirmed", reference: demoReceipt("AEG") };
       }
     } catch (error) {
@@ -590,10 +632,11 @@ async function submitBooking(form: HTMLFormElement): Promise<void> {
     reserveLocally(slot.id);
     current.receipt = receipt;
     current.booker = undefined;
+    receipts.set(receipt.reference, { slot, receipt });
     store.finder = newFinder();
     renderContent();
-    const title = receipt.status === "pending" ? "Ajasoov on saadetud" : live ? "Aeg on broneeritud" : "Näidisaeg on broneeritud";
-    openDrawer(title, bookingReceipt(slot, receipt), "booking-receipt");
+    previousFocus = main.querySelector(`[data-action=open-receipt][data-value="${CSS.escape(receipt.reference)}"]`);
+    showReceipt(slot, receipt);
   });
 }
 
@@ -614,6 +657,7 @@ async function cancelBooking(): Promise<void> {
       releaseLocally(booking.slot.id);
       data.slots = [...data.slots, booking.slot];
     }
+    receipts.delete(booking.receipt.reference);
     renderContent();
     booking = undefined;
     openDrawer("Aeg on tühistatud", `<p>Võite valida uue aja terapeutide lehelt.</p>${nav("terapeudid", "Vaata terapeute", "button primary")}`);
@@ -665,8 +709,10 @@ function sendForm(form: HTMLFormElement): void {
   const email = !hasContactChoice || read(values, "kind") === "email";
   const organisationRequired = kind === "training-inquiry" || kind === "quote" || kind === "register" && read(values, "buyer") === "institution";
   const organisation = read(values, "organisation"), registry = read(values, "registry");
-  if ([name, contact, organisation].some(protectedDetail)) return formProblem(form, sensitiveError);
-  if (protectedDetail(notes)) return formProblem(form, sensitiveError, "notes");
+  if (protectedDetail(name)) return formProblem(form, sensitiveError, "name");
+  if (protectedDetail(contact)) return formProblem(form, sensitiveError, "contact");
+  if (protectedDetail(organisation)) return formProblem(form, sensitiveError, "organisation");
+  if (protectedDetail(notes)) return formProblem(form, "Jätke isikukood ja terviseandmed välja. Soovi korral jätke see väli tühjaks.", "notes");
   if (kind !== "withdraw" && !validName(name)) return formProblem(form, "Sisestage oma nimi.", "name");
   if (hasContactChoice) {
     const accepted = bookerFrom(values);
@@ -959,7 +1005,7 @@ document.addEventListener("change", (event) => {
   const field = event.target;
   if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) return;
   field.removeAttribute("aria-invalid");
-  field.removeAttribute("aria-describedby");
+  if (field.getAttribute("aria-describedby") === field.form?.querySelector(".field-error")?.id) field.removeAttribute("aria-describedby");
   if (field instanceof HTMLInputElement && field.type === "radio" && field.form && field.name) {
     for (const sibling of field.form.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${CSS.escape(field.name)}"]`)) {
       sibling.removeAttribute("aria-invalid");
@@ -973,6 +1019,7 @@ document.addEventListener("change", (event) => {
     if (filter === "week" && field instanceof HTMLInputElement) store.directory.week = field.checked;
     if (filter === "region") store.directory.region = field.value as Region;
     if (filter === "audience") store.directory.audience = field.value as typeof store.directory.audience;
+    if (filter === "language") store.directory.language = field.value;
     if (filter === "kind") store.directory.kind = field.value as typeof store.directory.kind;
     if (filter === "funding") store.directory.funding = field.value as typeof store.directory.funding;
     renderContent("restore");
@@ -1063,6 +1110,8 @@ main.addEventListener("focusin", (event) => highlightCard(event.target));
 main.addEventListener("focusout", (event) => highlightCard(event.relatedTarget));
 
 function exitFinder(): void {
+  receipts.clear();
+  main.querySelector(".visit-receipts")?.remove();
   store.finder = newFinder();
   booking = undefined;
   withdrawal = undefined;

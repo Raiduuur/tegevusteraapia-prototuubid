@@ -9,7 +9,7 @@ const input = (name: string, label: string, attrs = "", value = "") =>
   `<label>${label}<input name="${name}" ${attrs} value="${h(value)}" required></label>`;
 const contactInput = (initial?: Booker) => {
   const email = initial?.kind === "email";
-  return `<label>Kuhu saadame kinnituse?<select name="kind" data-contact-kind>${option("phone", "Telefon", email ? "email" : "phone")}${option("email", "E-post", email ? "email" : "phone")}</select></label>
+  return `<label>Kuidas soovite vastust?<select name="kind" data-contact-kind>${option("phone", "Telefon", email ? "email" : "phone")}${option("email", "E-post", email ? "email" : "phone")}</select></label>
     <label><span data-contact-label>${email ? "E-posti aadress" : "Telefoninumber"}</span>
     <input name="contact" autocomplete="${email ? "email" : "tel"}" type="${email ? "email" : "tel"}" required maxlength="120" value="${h(initial?.contact)}"></label>`;
 };
@@ -56,6 +56,7 @@ export function bookingForm(slot: VisitSlot, initial?: Booker, collision = ""): 
   if (!person) return "<p>Seda aega ei leitud.</p>";
   const priceLine = slot.cents ? `Kokku ${euro(slot.cents)}` : "Tasuta";
   return `${slotSummary(person, slot, `<p><strong class="num">${priceLine}</strong> · ${h(slot.condition)}</p>`)}
+  ${!live ? '<p class="small-print">Proovige väljamõeldud nime ja kontaktiga. Päris aega siin broneerida ei saa.</p>' : ""}
   ${collision ? `<p class="field-error" role="alert">${h(collision)}</p>` : ""}
   ${btn("Muuda aega", "booking-alternatives", slot.id, "text-button")}
   <form id="booking-form" class="field-stack" novalidate>
@@ -63,7 +64,7 @@ export function bookingForm(slot: VisitSlot, initial?: Booker, collision = ""): 
     ${contactInput(initial)}
     ${live
       ? `<p class="small-print">Kasutame teie nime ja kontakti aja broneerimiseks ja kinnituse saatmiseks. Andmed saab ${h(person.org)}. ${btn("Kuidas teie andmeid kasutame?", "privacy", "", "text-button")}</p>`
-      : `<p class="small-print">Näidisbroneering: sisestatud kontaktandmeid ei salvestata ega saadeta kuhugi; valitud aeg märgitakse ainult selleks sirvimiskorraks broneerituks. ${btn("Kuidas andmeid pärislehel kasutame?", "privacy", "", "text-button")}</p>`}
+      : `<p class="small-print">Näidisbroneering jääb selle lehe mällu. Kontaktandmeid ei saadeta. ${btn("Kuidas andmeid pärislehel kasutame?", "privacy", "", "text-button")}</p>`}
     ${error}
     ${drawerActions(`<button class="button primary full" type="submit">${slot.requestOnly ? "Saada aja soov" : "Broneeri aeg"}</button>`)}
   </form>`;
@@ -114,24 +115,24 @@ export function formDrawer(
     ${course ? `<div class="transaction-summary"><h3>${h(course.title)}</h3><p class="num">${fullDate(course.date)} kell ${h(course.time)} · ${h(course.place)} · ${course.cents ? euro(course.cents) : "Tasuta"}</p></div>` : ""}
     ${product ? `<div class="transaction-summary"><h3>${h(product.name)}</h3><p class="num">${euro(product.cents)}${product.digital ? " · Prinditav PDF" : ""}</p></div>` : ""}
     ${cartSummary}
-    ${kind === "inquiry" ? `<p>Piirkond: <strong>${h(regionLabel)}</strong>. Kirjutage, millal saaksite kohtuda, ja piirkonna terapeudid saavad teile sobiva aja pakkuda.</p>` : ""}
+    ${kind === "inquiry" ? `<p>Piirkond: <strong>${h(regionLabel)}</strong>. Päring on mõeldud selle piirkonna terapeutidele. Valige soovi korral sobiv kuupäev.</p>` : ""}
     ${kind === "training-inquiry" ? `<p>${course ? "Küsige seda koolitust oma asutusse. Arve saadame e-arvena." : "Tellige praktiline koolitus oma lasteaeda, kooli või hooldekodusse. Arve saadame e-arvena."}</p>` : ""}
     ${kind === "quote" ? "<p>Koostame pakkumise ja saadame arve e-arvena teie asutuse registrikoodi alusel.</p>" : ""}
     ${techInquiry ? "<p>Kirjeldage lühidalt, mis kodus muret teeb. Tegevusterapeut võtab ühendust ja aitab valida lihtsad lahendused.</p>" : ""}
     ${withdraw ? "<p>Sisestage tellimuse number ja sama e-posti aadress, mida kasutasite ostul.</p>" : ""}
+    ${demoNote}
     <form id="action-form" class="field-stack" data-kind="${kind}" data-value="${h(value)}" novalidate>
       ${withdraw ? input("order", "Tellimuse number", 'maxlength="30"', value) : ""}
       ${personFields}
       ${kind === "inquiry" || techInquiry ? contactInput() : input("contact", "E-posti aadress", 'type="email" autocomplete="email" maxlength="120"', withdrawalEmail)}
       ${techInquiry ? `<label>Milline teema teid enim huvitab?<select name="topic">${TECH_TOPIC_OPTIONS.map(([id, label]) => option(id, label, selectedTopic)).join("")}</select></label>
-        <label>Kirjeldage lühidalt igapäevast muret <span class="optional">(soovi korral)</span><span class="small-print">Ärge lisage isikukoodi ega täpset diagnoosi.</span><textarea name="notes" rows="3" maxlength="400"></textarea></label>` : ""}
+        <label>Kirjeldage lühidalt igapäevast muret <span class="optional">(soovi korral)</span><span class="small-print">Jätke isikukood ja terviseandmed välja.</span><textarea name="notes" rows="3" maxlength="400"></textarea></label>` : ""}
       ${register ? `<label>Registreerun<select name="buyer" data-buyer><option value="private">Eraisikuna</option><option value="institution">Asutusena (e-arvega)</option></select></label>` : ""}
       ${organisation || register ? `<div class="field-stack" data-organisation ${register ? "hidden" : ""}>
           ${input("organisation", "Asutuse nimi", 'autocomplete="organization" maxlength="120"')}
           <label>Registrikood<input name="registry" inputmode="numeric" maxlength="8" pattern="[0-9]{8}" required></label>
         </div>` : ""}
       ${kind === "inquiry" || kind === "training-inquiry" ? `<label>Eelistatud kuupäev <span class="optional">(soovi korral)</span><input name="date" type="date"></label>` : ""}
-      ${demoNote}
       ${error}
       ${drawerActions(`<button class="button primary full" type="submit">${submitLabel}</button>`)}
     </form>`;

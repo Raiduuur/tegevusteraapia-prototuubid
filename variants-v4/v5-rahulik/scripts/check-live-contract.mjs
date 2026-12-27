@@ -29,7 +29,7 @@ try {
   });
   const branches = [
     { label: "Lapsel on raske pliiatsit hoida või kääridega lõigata.", status: "lost-response" },
-    { label: "Ei oska öelda, vajan nõu", status: "collision" },
+    { label: "Ei oska öelda, vajan nõu.", status: "collision" },
   ];
   let comparison;
   for (const branch of branches) {

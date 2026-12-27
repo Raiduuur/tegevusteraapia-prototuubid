@@ -3,8 +3,8 @@
  * mapped cleanly to therapists, assistive aids, courses, home technology and founders.
  */
 import founders from "../../assets/derived/founders.jpg";
-import heroChild from "../../assets/derived/hero-child.jpg";
-import heroSeniors from "../../assets/derived/hero-seniors.jpg";
+import heroChild from "../../assets/derived/hero-child.webp";
+import heroSeniors from "../../assets/derived/hero-seniors.webp";
 import portraitAnu from "../../assets/derived/portrait-anu.jpg";
 import portraitHelen from "../../assets/derived/portrait-helen.jpg";
 import portraitJelena from "../../assets/derived/portrait-jelena.jpg";
@@ -32,24 +32,18 @@ import techMalu from "../../assets/derived/tech-malu.jpg";
 import techOhutus from "../../assets/derived/tech-ohutus.jpg";
 import techRavimid from "../../assets/derived/tech-ravimid.jpg";
 import techSuhtlus from "../../assets/derived/tech-suhtlus.jpg";
-import tileCeramic from "../../assets/derived/tile-ceramic.jpg";
-import tileMug from "../../assets/derived/tile-mug.jpg";
-import tilePencilsA from "../../assets/derived/tile-pencils-a.jpg";
-import tilePencilsB from "../../assets/derived/tile-pencils-b.jpg";
-import tileTea from "../../assets/derived/tile-tea.jpg";
 import wideCeramic from "../../assets/derived/wide-ceramic.jpg";
 import wideMug from "../../assets/derived/wide-mug.jpg";
 import widePen from "../../assets/derived/wide-pen.jpg";
 import widePencils from "../../assets/derived/wide-pencils.jpg";
 import wideSeniors from "../../assets/derived/wide-seniors.jpg";
 import wideToy from "../../assets/derived/wide-toy.jpg";
-import wideWorkshop from "../../assets/derived/wide-workshop.jpg";
+import wideWorkshop from "../../assets/derived/wide-workshop.webp";
 import type { Art, Course, Product } from "./catalog";
 import { h } from "../ui";
 
 export const PHOTOS = {
   founders, heroChild, heroSeniors, techHero,
-  tileCeramic, tileMug, tilePencilsA, tilePencilsB, tileTea,
   wideCeramic, wideMug, widePen, widePencils, wideSeniors, wideToy, wideWorkshop,
 } as const;
 

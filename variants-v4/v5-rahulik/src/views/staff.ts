@@ -162,11 +162,11 @@ function profilePreview(): string {
         <h3>${h(example.name)}</h3>
         <p class="provider-role">${h(providerRole(example))}</p>
         <p class="provider-meta">${h([example.city, org, example.languages.join(", ")].filter(Boolean).join(" · "))}</p>
-        <p class="preview-badge">Kutse ja isik kontrollitud</p>
+        <p class="preview-badge">Kutse kinnituse näidis</p>
       </div>
       <div class="provider-availability">
         <p class="small-label">Lähimad vabad ajad · <span class="num">${dur} · ${priceLabel}</span></p>
-        <ul class="preview-slots">${sampleSlots.map((slot) => `<li class="preview-slot num">${shortSlot(slot.at)}<small>${FORMATS[slot.format]}</small></li>`).join("")}</ul>
+        <ul class="preview-slots">${sampleSlots.map((slot) => `<li class="preview-slot num">${shortSlot(slot.at)}<small>${FORMATS[slot.format]} · ${euro(slot.cents)}</small></li>`).join("")}</ul>
       </div>
       <p class="provider-funding">${h(example.funding)}</p>
     </article>

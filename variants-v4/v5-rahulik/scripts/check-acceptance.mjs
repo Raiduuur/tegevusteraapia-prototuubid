@@ -40,14 +40,14 @@ const go = async (page, view) => {
 async function sane(page, label) {
   const result = await page.evaluate(() => ({
     overflow: document.documentElement.scrollWidth > window.innerWidth,
-    svg: document.querySelectorAll("svg:not(.estonia-map)").length,
+    svg: document.querySelectorAll("svg:not(.estonia-map, .brand-mark)").length,
     // © and ® are text symbols (map data attribution), not emoji.
     emoji: /(?![\u00A9\u00AE])\p{Extended_Pictographic}/u.test(document.body.innerText),
     photos: [...document.querySelectorAll("main img:not(.portrait)")].map((image) => image.src),
     inline: document.querySelectorAll('body [style]:not([style=""])').length,
   }));
   assert.equal(result.overflow, false, `Horizontal overflow: ${label}`);
-  assert.equal(result.svg, 0, `Non-map SVG: ${label}`);
+  assert.equal(result.svg, 0, `Unexpected SVG: ${label}`);
   assert.equal(result.emoji, false, `Emoji: ${label}`);
   assert.equal(new Set(result.photos).size, result.photos.length, `Repeated photo: ${label}`);
   assert.equal(result.inline, 0, `Inline style: ${label}`);
@@ -83,7 +83,7 @@ try {
 
     // Wordmark: one line on desktop, a deliberate two-line lockup on phones.
     const brand = await page.locator(".site-header .brand").evaluate((element) => {
-      const [first, second] = element.querySelectorAll("span");
+      const [first, second] = element.querySelectorAll(".brand-name > span");
       const a = first.getBoundingClientRect(), b = second.getBoundingClientRect();
       // The link box stretches to the header row; measure the text itself.
       return { height: Math.max(a.bottom, b.bottom) - Math.min(a.top, b.top), twoLines: b.top > a.top + 4 };
@@ -155,8 +155,8 @@ try {
     // Directory.
     await go(page, "terapeudid");
     assert.equal(await page.locator(".directory-list .provider-card").count(), 10);
-    assert.equal(await page.locator(".directory-list .provider-card img.portrait").count(), 6);
-    assert.equal(await page.locator(".directory-list .provider-card .portrait.mono").count(), 4);
+    assert.equal(await page.locator(".directory-list .provider-card img.portrait").count(), 10);
+    assert.equal(await page.locator(".directory-list .provider-card .portrait.mono").count(), 0);
     const faces = await page.locator(".directory-list img.portrait").evaluateAll((images) => images.map((image) => image.src));
     assert.equal(new Set(faces).size, faces.length, "A face is used for two names");
     if (width === 1440) assert.equal(await page.locator(".map-panel").evaluate((panel) => getComputedStyle(panel).position), "sticky");
@@ -182,7 +182,7 @@ try {
     // Shop, product drawer, quote drawer, cart drawer.
     await go(page, "e-pood");
     await sane(page, `${tag} shop`);
-    await page.getByRole("button", { name: "Vaata toodet Jäme pliiats" }).click();
+    await page.getByRole("button", { name: "Vaata toodet Jäme pliiats" }).first().click();
     assert.equal(await page.locator("#drawer .product-media img").count(), 1);
     await sane(page, `${tag} product drawer`);
     await page.locator("#drawer [data-action=add-product]").click();
@@ -196,15 +196,16 @@ try {
     await page.locator("#drawer-title").focus();
     await shot(page, `${width}-cart`);
     await close(page);
-    await page.locator("main [data-action=quote]").click();
+    await page.locator("main [data-action=quote]:visible").click();
     await fieldsClear(page, `${tag} quote`);
     await close(page);
 
     // Specialist.
     await go(page, "spetsialistile");
-    assert.equal(await page.locator(".plan").count(), 3);
+    assert.equal(await page.locator(".plan").count(), 4);
     assert.equal(await page.locator(".steps li").count(), 3);
-    assert.equal(await page.locator(".profile-preview").getAttribute("inert"), "");
+    assert.equal(await page.locator(".profile-preview-card").count(), 1);
+    assert.equal(await page.locator(".profile-preview-card :is(button,input,a)").count(), 0);
     await sane(page, `${tag} specialist`);
     if (width !== 1440) await shot(page, `${width}-staff`, true);
 

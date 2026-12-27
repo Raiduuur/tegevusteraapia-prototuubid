@@ -62,6 +62,12 @@ function agendaRow(course: Course, active: boolean): string {
   </button>`;
 }
 
+/** The closest upcoming course with free seats for the chosen audience, preferring one after the given month. */
+function nearestOpen(month: string, audience: string): Course | undefined {
+  const upcoming = data.courses.filter((course) => courseEligible(course) && (audience === "Kõik" || course.audience === audience)).sort(byStart);
+  return upcoming.find((course) => course.date.slice(0, 7) > month) ?? upcoming[0];
+}
+
 /** An empty month names the closest upcoming suitable course and offers one click towards it. */
 function emptyMonth(): string {
   const { month, audience } = store.calendar;
@@ -69,8 +75,7 @@ function emptyMonth(): string {
     return `<div class="calendar-empty"><p>${store.availability === "loading" ? "Laadime koolitusi." : "Koolitusi ei õnnestunud laadida."}</p>${store.availability === "stale" ? btn("Proovi uuesti", "retry-public", "", "text-button") : ""}</div>`;
   }
   const all = audience === "Kõik";
-  const upcoming = data.courses.filter((course) => courseEligible(course) && (all || course.audience === audience)).sort(byStart);
-  const nearest = upcoming.find((course) => course.date.slice(0, 7) > month) ?? upcoming[0];
+  const nearest = nearestOpen(month, audience);
   const others = all ? 0 : data.courses.filter((course) => course.date.startsWith(month) && courseEligible(course)).length;
   const nextMonth = nearest?.date.startsWith(moveMonth(month, 1));
   return `<div class="calendar-empty">
@@ -81,6 +86,32 @@ function emptyMonth(): string {
       ${others ? btn("Näita kõiki sihtrühmi", "training-audience", "Kõik", "button secondary small") : ""}
     </div>` : ""}
   </div>`;
+}
+
+/** A month whose courses are all full or already held points straight to the next course with free seats. */
+function noOpenSeats(courses: Course[]): string {
+  if (store.availability !== "fresh" || courses.some((course) => courseEligible(course))) return "";
+  const { month, audience } = store.calendar;
+  const all = audience === "Kõik";
+  const allPast = courses.every((course) => courseIsPast(course));
+  const nearest = nearestOpen(month, audience);
+  const othersOpen = !all && !nearest && data.courses.some((course) => courseEligible(course));
+  return `<div class="calendar-empty">
+    <h3>${allPast ? "Selle kuu koolitused on juba toimunud" : "Selle kuu koolitustel ei ole praegu vabu kohti"}</h3>
+    <p>${nearest ? `Lähim ${all ? "" : "sobiv "}koolitus, kus on vabu kohti: <strong>${h(nearest.title)}</strong>, ${weekday(nearest.date)}, ${fullDate(nearest.date)}.` : "Uusi vabade kohtadega aegu praegu kalendris ei ole. Koolituse saate tellida ka oma asutusse."}</p>
+    ${nearest || othersOpen ? `<div class="calendar-empty-actions">
+      ${nearest ? btn("Ava lähim vaba koolitus", "calendar-course", nearest.id, "button primary small") : ""}
+      ${othersOpen ? btn("Näita kõiki sihtrühmi", "training-audience", "Kõik", "button secondary small") : ""}
+    </div>` : ""}
+  </div>`;
+}
+
+function monthSummary(courses: Course[]): string {
+  const total = `${courses.length} ${courses.length === 1 ? "koolitus" : "koolitust"}`;
+  if (!courses.length || store.availability !== "fresh") return total;
+  const open = courses.filter((course) => courseEligible(course)).length;
+  if (!open || open === courses.length) return total;
+  return `${total}, vabu kohti ${open} koolitusel`;
 }
 
 export function calendarView(): string {
@@ -118,13 +149,13 @@ export function calendarView(): string {
     <div class="calendar-layout">
       <section class="calendar" aria-labelledby="month-title">
         <div class="calendar-top">
-          <div><h2 id="month-title">${h(monthLabel)}</h2><p>${courses.length} ${courses.length === 1 ? "koolitus" : "koolitust"}</p></div>
+          <div><h2 id="month-title">${h(monthLabel)}</h2><p>${monthSummary(courses)}</p></div>
           <div class="month-actions">
             <button type="button" class="button secondary small" data-action="month" data-value="-1" aria-label="Eelmine kuu: ${h(prevMonthLabel)}">← ${h(prevMonthLabel)}</button>
             <button type="button" class="button secondary small" data-action="month" data-value="1" aria-label="Järgmine kuu: ${h(nextMonthLabel)}">${h(nextMonthLabel)} →</button>
           </div>
         </div>
-        ${courses.length ? "" : emptyMonth()}
+        ${courses.length ? noOpenSeats(courses) : emptyMonth()}
         ${courses.length ? `<div class="agenda mobile-first-agenda">
           <h3>${h(genitive)} koolitused</h3>
           ${courses.map((course) => agendaRow(course, course.id === active?.id)).join("")}
