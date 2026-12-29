@@ -14,6 +14,7 @@ import { calendarView, courseDetail } from "./views/calendar";
 import { paperGuide } from "./views/conversation";
 import { adjustDirectory, directoryView } from "./views/directory";
 import { finderView } from "./views/finder";
+import { koduKohandamineView } from "./views/kodu-kohandamine";
 import { productDetail, SHOP_TABS, shopCount, shopResults, shopView } from "./views/shop";
 import { authStart, demoRegistry, plans, staffView } from "./views/staff";
 import { tehnoloogiaView } from "./views/tehnoloogia";
@@ -35,7 +36,8 @@ const footer = node<HTMLElement>("#footer");
 const drawer = node<HTMLDialogElement>("#drawer");
 const notice = node<HTMLElement>("#notice");
 const layouts = {
-  "leia-abi": finderView, terapeudid: directoryView, koolituskalender: calendarView, "e-pood": shopView, tehnoloogia: tehnoloogiaView, spetsialistile: staffView,
+  "leia-abi": finderView, terapeudid: directoryView, koolituskalender: calendarView, "e-pood": shopView,
+  "kodu-kohandamine": koduKohandamineView, tehnoloogia: tehnoloogiaView, spetsialistile: staffView,
 };
 const route = (): View => {
   const hash = location.hash.slice(1);
@@ -104,7 +106,7 @@ function renderFooter(): void {
         ${brandPhone}
       </div>
       <nav class="footer-col" aria-label="Abiotsijale"><h3>Abiotsijale</h3><ul>
-        <li>${btn("Kuidas abi küsida?", "conversation", "", "footer-link")}</li><li>${nav("leia-abi", "Leia abi", "")}</li><li>${nav("terapeudid", "Terapeudid ja kaart", "")}</li><li>${nav("e-pood", "E-pood", "")}</li><li>${nav("tehnoloogia", "Tehnoloogia abil kauem kodus", "")}</li>
+        <li>${btn("Kuidas abi küsida?", "conversation", "", "footer-link")}</li><li>${nav("leia-abi", "Leia abi", "")}</li><li>${nav("terapeudid", "Terapeudid ja kaart", "")}</li><li>${nav("e-pood", "E-pood", "")}</li><li>${nav("kodu-kohandamine", undefined, "")}</li><li>${nav("tehnoloogia", "Tehnoloogia abil kauem kodus", "")}</li>
       </ul></nav>
       <nav class="footer-col" aria-label="Asutusele"><h3>Asutusele</h3><ul>
         <li>${nav("koolituskalender", "Koolituskalender", "")}</li>
@@ -397,6 +399,12 @@ function action(name: string, value: string, origin: Element): void {
       store.finder = newFinder();
       renderContent();
       document.querySelector<HTMLElement>("#page-title")?.focus();
+      break;
+    case "home-visits":
+      store.finder = { ...newFinder(), format: "kodu" };
+      navigate("leia-abi");
+      node<HTMLInputElement>('.match-filter input[name="format"]:checked').focus({ preventScroll: true });
+      node<HTMLElement>(".match-filter").scrollIntoView({ block: "start" });
       break;
     case "home-region":
     case "directory-region":

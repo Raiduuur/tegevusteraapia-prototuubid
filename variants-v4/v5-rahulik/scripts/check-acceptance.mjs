@@ -149,8 +149,30 @@ try {
       assert(await page.locator(".main-nav.is-open .nav-phone").isVisible());
       await sane(page, `${tag} menu open`);
       await shot(page, `${width}-menu`);
-      await page.locator("[data-action=menu]").click();
     }
+
+    const homeTab = page.locator('.main-nav [data-nav="kodu-kohandamine"]');
+    if (width === 1440) {
+      await page.setViewportSize({ width: 1280, height });
+      const separated = await page.locator(".header-row").evaluate((row) => {
+        const boxes = [...row.querySelectorAll(".brand, .main-nav a, .cart-header")].map((item) => item.getBoundingClientRect());
+        return boxes.every((box, i) => box.width > 0 && (!i || box.left >= boxes[i - 1].right));
+      });
+      assert(separated, "Desktop navigation overlaps at 1280px");
+      await page.setViewportSize({ width, height });
+    }
+    await homeTab.click();
+    assert.equal(await homeTab.getAttribute("aria-current"), "page");
+    assert.equal(await page.locator("#page-title").innerText(), "Kodu kohandamine");
+    assert.equal(await page.locator(".main-nav.is-open").count(), 0);
+    await page.locator("main summary").first().click();
+    await sane(page, `${tag} home adaptations`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await shot(page, `${width}-home-adaptations`, true);
+    await page.locator('[data-action="home-visits"]').click();
+    assert(await page.locator('input[name="format"][value="kodu"]').isChecked());
+    assert(await page.locator("#wizard-place").isVisible());
+    assert(await page.locator(".next-person .slot").first().isVisible());
 
     // Directory.
     await go(page, "terapeudid");

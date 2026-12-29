@@ -37,12 +37,13 @@ export const REGIONS = {
   Järvamaa: "Järvamaa", Jõgevamaa: "Jõgevamaa", Põlvamaa: "Põlvamaa", Valgamaa: "Valgamaa", Võrumaa: "Võrumaa",
 } satisfies Record<County, string>;
 export const QUICK_REGIONS = (Object.keys(REGIONS) as County[]).slice(0, 7);
-export type View = "leia-abi" | "terapeudid" | "koolituskalender" | "e-pood" | "tehnoloogia" | "spetsialistile";
+export type View = "leia-abi" | "terapeudid" | "koolituskalender" | "e-pood" | "kodu-kohandamine" | "tehnoloogia" | "spetsialistile";
 export const VIEWS: Record<View, string> = {
   "leia-abi": "Leia abi",
   terapeudid: "Terapeudid ja kaart",
   koolituskalender: "Koolituskalender",
   "e-pood": "E-pood",
+  "kodu-kohandamine": "Kodu kohandamine",
   tehnoloogia: "Tehnoloogia abil kauem kodus",
   spetsialistile: "Spetsialistile",
 };
