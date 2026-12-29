@@ -78,9 +78,7 @@ function renderHeader(): void {
   const count = cartCount();
   const links = Object.entries(VIEWS).map(([view, title]) => `<a href="#${view}" data-nav="${view}"${store.view === view ? ' aria-current="page"' : ""}>${h(title)}</a>`).join("");
   const navPhone = helpline
-    ? live
-      ? `<a class="nav-phone num" href="${tel(helpline)}">Helista ${h(helpline)}</a>`
-      : `<span class="nav-phone num">E–R 9–17 · ${h(helpline)} <span class="demo-tag">Näidis</span></span>`
+    ? `<a class="nav-phone num" href="${tel(helpline)}">Helista ${h(helpline)}</a>`
     : "";
   header.innerHTML = `<div class="wrap header-row">
     <a class="brand" href="#leia-abi" data-nav="leia-abi">${currentWordmark()}</a>
@@ -93,7 +91,7 @@ function renderHeader(): void {
 }
 
 function renderFooter(): void {
-  const brandPhone = live && helpline
+  const brandPhone = helpline
     ? `<p class="footer-brand-phone">E–R 9–17 · <a class="footer-phone num" href="${tel(helpline)}">${h(helpline)}</a></p>`
     : "";
   footer.innerHTML = `<div class="wrap">
@@ -122,10 +120,7 @@ function renderFooter(): void {
         <li>${btn("Taganemisavaldus", "withdraw", "", "footer-link")}</li>
       </ul></div>
     </div>
-    ${live ? "" : `<div class="footer-note">
-      <p>Näidisleht. Terapeutide profiilid ja vastuvõtuajad on näited. Fotod on illustratiivsed. Broneeringuid, tellimusi ega registrikontrolle päriselt ei tehta.</p>
-      <p>Näidisnumber <span class="footer-phone num">${h(helpline)}</span></p>
-    </div>`}
+    ${live ? "" : '<p class="footer-note">Näidisleht. Terapeutide profiilid ja vastuvõtuajad on näited. Fotod on illustratiivsed. Broneeringuid, tellimusi ega registrikontrolle päriselt ei tehta.</p>'}
   </div>`;
 }
 

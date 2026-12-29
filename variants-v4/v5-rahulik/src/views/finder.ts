@@ -215,10 +215,8 @@ function toolsResult(tools: readonly string[]): string {
   </section>`;
 }
 
-/** The sample number is plain text; only a configured live number may be dialled. */
 function unsureAdvice(): string {
-  if (!helpline) return "";
-  return live ? `<p class="result-empty">Kui soovite enne nõu, ${call("helistage meile")}.</p>` : "";
+  return helpline ? `<p class="result-empty">Kui soovite enne nõu, ${call("helistage meile")}.</p>` : "";
 }
 
 function unresolvedPlaceNotice(): string {
@@ -310,21 +308,19 @@ function visitBand(): string {
     ? `<p class="visit-facts">Esimene kohtumine kestab <strong class="num">${span(minutes, " minutit")}</strong> ja maksab <strong class="num">${centsSpan(cents)}</strong>. Enne broneerimist küsige, kas vajate saatekirja. ${nav("terapeudid", "Vaata terapeute rahastuse järgi")}</p>`
     : "";
   const callAside = helpline
-    ? live
-      ? `<aside class="help-call" aria-label="Nõu telefoni teel">
+    ? `<aside class="help-call" aria-label="Nõu telefoni teel">
           <h3>Ei tea, kust alustada?</h3>
           <p>Helistage meile ja aitame valida sobiva terapeudi või koolituse.</p>
           <a class="help-call-phone num" href="tel:${helpline.replace(/\s/g, "")}">${h(helpline)}</a>
         </aside>`
-      : `<aside class="help-call" aria-label="Vestluseks valmistumine">
+    : live ? "" : `<aside class="help-call" aria-label="Vestluseks valmistumine">
           <h3>Mida terapeudilt küsida?</h3>
           <p>Võtke vestlusele kaasa üks näide oma päevast. Küsimused saate ka välja printida.</p>
           <div class="worksheet-links">
             ${btn("Ava vestlusleht", "conversation", "", "text-button")}
             ${sheetLinks()}
           </div>
-        </aside>`
-    : "";
+        </aside>`;
   return `<section class="band band-mist" aria-labelledby="visit-title"><div class="wrap visit">
     <div>
       <h2 id="visit-title">Mis esimesel kohtumisel juhtub?</h2>

@@ -193,7 +193,6 @@ img { display: block; max-width: 100%; }
 .photo { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-photo); background: var(--oat); }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
 #sisu, .match-filter, #page-title, #wizard-title, #wizard-preview-title, #calendar-detail, #shop-results, #directory-list, #directory-map { scroll-margin-top: 112px; }
-.demo-tag { display: inline-block; margin-left: 4px; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); font-size: .72rem; font-weight: 500; letter-spacing: .01em; vertical-align: 1px; }
 .band { padding-block: var(--band); }
 .band-mist { background: var(--mist); }
 .band-oat { background: var(--oat); }
@@ -398,13 +397,12 @@ img { display: block; max-width: 100%; }
 .footer-company p { margin-top: 6px; color: #C2C7CF; }
 .footer-brand-phone { margin-top: 10px; color: #C2C7CF; font-size: .86rem; }
 .footer-brand-phone .footer-phone { color: #fff; font-weight: 500; text-decoration: none; }
-.footer-brand-phone .demo-tag { border-color: rgba(255, 255, 255, 0.25); color: #C2C7CF; }
 .footer-col h3 { color: #fff; font-size: .9rem; }
 .footer-col ul { display: grid; gap: 2px; margin-top: 10px; padding: 0; list-style: none; }
 .footer-col a, .footer-col button { display: inline-flex; align-items: center; min-height: 34px; padding: 0; border: 0; background: none; color: #E4E6EA; font-size: .9rem; font-weight: 400; text-align: left; text-decoration: none; }
 .footer-col a:hover, .footer-col button:hover { color: #fff; text-decoration: underline; text-underline-offset: .22em; }
 .footer-col .footer-phone { color: #E4E6EA; font-size: .92rem; font-weight: 500; }
-.footer-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #A4ABB5; font-size: .8rem; }
+.footer-note { margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #A4ABB5; font-size: .8rem; }
 
 /* ---------- Page head, form controls ---------- */
 .page { padding-block: clamp(28px, 3.6vw, 52px) var(--band); }
@@ -1024,7 +1022,6 @@ select { appearance: none; padding-right: 34px; background-image: linear-gradien
 :root[data-style="b"] .site-footer .footer-brand-phone,
 :root[data-style="b"] .site-footer .footer-note { color: var(--muted); }
 :root[data-style="b"] .site-footer .footer-brand-phone .footer-phone { color: var(--ink); }
-:root[data-style="b"] .site-footer .footer-brand-phone .demo-tag { border-color: var(--line-strong); color: var(--muted); }
 :root[data-style="b"] .site-footer .footer-col a,
 :root[data-style="b"] .site-footer .footer-col button { color: var(--ink); }
 :root[data-style="b"] .site-footer .footer-col a:hover,

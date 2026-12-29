@@ -96,14 +96,15 @@ try {
     assert.equal(await page.locator(".brand svg").count(), 0);
     assert.match(await page.locator(".visit-facts").innerText(), /maksab 60–100 €/);
 
-    // Published company details are separate from the demo phone number.
+    // Published company details without any demo phone number.
     const company = page.locator("#footer .footer-company");
     assert.match(await company.innerText(), /Tegevusteraapiakeskus OÜ/);
     assert.match(await company.innerText(), /Registriaadress\s+Tünni, Vitsiku küla, Jõhvi vald,\s+30507 Ida-Viru maakond/);
     assert.equal(await company.getByText("Registrikood 17675392").getAttribute("href"), "https://ariregister.rik.ee/est/company/17675392");
     assert.equal(await company.getByText("terje.losvik@gmail.com").getAttribute("href"), "mailto:terje.losvik@gmail.com");
     assert.equal(await page.locator('#footer a[href^="tel:"]').count(), 0);
-    assert.match(await page.locator("#footer .footer-note").innerText(), /Näidisnumber/);
+    assert.doesNotMatch(await page.locator("body").textContent(), /Näidisnumber|5555\s*0123/);
+    assert(await page.locator(".worksheet-links").isVisible());
 
     // Overview default and matched.
     assert.equal(await page.locator(".hero-photos :is(figcaption, a, button)").count(), 0);
@@ -164,7 +165,7 @@ try {
     // Open mobile menu.
     if (width !== 1440) {
       await page.locator("[data-action=menu]").click();
-      assert(await page.locator(".main-nav.is-open .nav-phone").isVisible());
+      assert.equal(await page.locator(".main-nav.is-open .nav-phone").count(), 0);
       await sane(page, `${tag} menu open`);
       await shot(page, `${width}-menu`);
     }

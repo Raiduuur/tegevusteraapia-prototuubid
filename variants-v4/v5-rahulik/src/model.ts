@@ -6,7 +6,7 @@ import type { AudienceId, County, Format, Provider, ProviderKind } from "./data/
 
 export const live = import.meta.env.VITE_TTK_MODE === "live";
 const configuredPhone = String(import.meta.env.VITE_TTK_PHONE ?? "");
-export const helpline = live ? (/^\+372[\d ]{7,13}$/.test(configuredPhone) ? configuredPhone : "") : "+372 5555 0123";
+export const helpline = live && /^\+372[\d ]{7,13}$/.test(configuredPhone) ? configuredPhone : "";
 const tallinnDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Tallinn" });
 const DEMO_ANCHOR = "2026-11-25";
 const demoDayOffset = (): number => {
