@@ -5,12 +5,8 @@ export function koduKohandamineView(): string {
   return `<section class="page wrap">
     <div class="tech-hero">
       <header class="tech-hero-copy">
-        <h1 id="page-title" tabindex="-1">Kodu kohandamine</h1>
-        <p class="lead">Kas välisuksest on raske sisse saada või jäävad köögis vajalikud asjad käeulatusest välja? Koos tegevusterapeudiga saate läbi mõelda, mida kodus muuta, et saaksite igapäevaseid asju ise teha.</p>
-        <div class="tech-principle">
-          <h2>Mis toimub koduvisiidil?</h2>
-          <p>Teie valite, millist tegevust soovite näidata. Terapeut vaatab koos teiega, kus tekib raskus. Vahel piisab mööbli ümbertõstmisest. Kui vaja, arutate ka abivahendeid või suuremaid ümberehitusi.</p>
-        </div>
+        <h1 id="page-title" tabindex="-1">Kodu kohandamine tegevusterapeudi abiga</h1>
+        <p class="lead">Kas kodus liikumine, pesemine või toiduvalmistamine on muutunud keeruliseks? Tegevusterapeut aitab välja selgitada, mis igapäevatoiminguid raskendab. Koos leiate lahendused, mis aitavad teil kodus turvalisemalt ja iseseisvamalt toime tulla.</p>
         <div class="actions">
           ${btn("Vaata koduvisiitide aegu", "home-visits", "", "button primary")}
           ${btn("Kuidas abi küsida?", "conversation", "", "text-button")}
@@ -21,25 +17,58 @@ export function koduKohandamineView(): string {
         <figcaption class="caption">Öösel võib teed vannituppa valgustada mahe tuli põranda lähedal.</figcaption>
       </figure>
     </div>
-    <section class="tech-support" aria-labelledby="rooms-title">
-      <h2 id="rooms-title">Mida saaks kodus muuta?</h2>
+    <section class="tech-support" aria-labelledby="visit-title">
+      <h2 id="visit-title">Mis toimub koduvisiidil?</h2>
       <div class="tech-support-body">
+        <p>Tegevusterapeut tutvub teie kodu ja igapäevaste harjumustega. Teie valite, milliseid tegevusi soovite näidata ja mille puhul abi vajate.</p>
+        <ul>
+          <li>Kas pääsete välisuksest sisse ja saate tubade vahel liikuda ka abivahendiga?</li>
+          <li>Kas saate ise voodist tõusta ja voodisse heita?</li>
+          <li>Kas vannitoas on turvaline pesta ja tualetti kasutada?</li>
+          <li>Kas ulatute köögis vajalike nõude ja toiduaineteni?</li>
+          <li>Kas saate iseseisvalt riietuda ja muude igapäevatoimingutega hakkama?</li>
+        </ul>
+        <p>Terapeut vaatab üle ka valgustuse, põrandakatted, lävepakud ja mööbli paigutuse ning hindab kukkumisohtu.</p>
+      </div>
+    </section>
+    <section class="tech-support" aria-labelledby="rooms-title">
+      <h2 id="rooms-title">Mida saab kodus muuta?</h2>
+      <div class="tech-support-body">
+        <p>Kodu kohandamiseks pole alati vaja remonti. Vahel piisab mööbli ümberpaigutamisest, esemete käeulatusse tõstmisest või sobivast abivahendist.</p>
         <details class="tech-prep">
           <summary>Esikus on rulaatoriga kitsas</summary>
-          <p>Vaadake koos terapeudiga, kuhu uks avaneb ja kui palju ruumi jääb pööramiseks. Kas jalatsiriiulile leiduks teine koht?</p>
+          <p>Tõstke jalatsiriiul vajadusel mujale, eemaldage liigsed esemed ja kontrollige, kas uks avaneb piisavalt laialt.</p>
         </details>
         <details class="tech-prep">
           <summary>Pesema minnes on raske üle vanniserva astuda</summary>
-          <p>Arutage terapeudiga, milline osa liigutusest on kõige raskem. Koos saate hinnata, kas teie vannituppa sobiks vanniiste või vajab pesemiskoht ümberehitust.</p>
+          <p>Abiks võib olla vannilaud või tugikäepide. Koos terapeudiga saate hinnata ka võimalust asendada vann dušinurgaga.</p>
         </details>
         <details class="tech-prep">
           <summary>Köögis jäävad nõud liiga kõrgele</summary>
-          <p>Mõelge, mida kasutate igal hommikul. Kas tass, kohvipurk ja lusikas võiksid olla kõrvuti sellisel kõrgusel, et ulatuksite nendeni ka istudes?</p>
+          <p>Tõstke sagedamini kasutatavad nõud käeulatusse. Vajadusel paigutage riiulid madalamale või kasutage väljatõmmatavaid sahtleid.</p>
         </details>
         <details class="tech-prep">
           <summary>Laps vajab riietumisel iga kord abi</summary>
-          <p>Vaadake, millise sammu juures laps abi küsib. Kui ta ei ulatu oma asjadeni, võib proovida madalamat nagi või panna riided selgapaneku järjekorras käeulatusse.</p>
+          <p>Kohandage riietumisala lapse pikkuse ja oskuste järgi. Abiks on madalad nagid, kergesti avatavad sahtlid ja istumispink.</p>
         </details>
+        <details class="tech-prep">
+          <summary>Öösel on raske turvaliselt liikuda</summary>
+          <p>Paigaldage liikumisanduriga öövalgustid voodi juurde ja teele vannituppa. Eemaldage liikumisteelt lahtised vaibad ja juhtmed.</p>
+        </details>
+      </div>
+    </section>
+    <section class="tech-support" aria-labelledby="solutions-title">
+      <h2 id="solutions-title">Milliseid lahendusi tegevusterapeut soovitab?</h2>
+      <div class="tech-support-body">
+        <p>Soovitused sõltuvad teie vajadustest ja kodu võimalustest.</p>
+        <ul>
+          <li><strong>Liikumine</strong> – käsipuud, kaldteed, lävepakkude eemaldamine või ukseavade laiendamine.</li>
+          <li><strong>Vannituba</strong> – tugikäepidemed, dušitool, vannilaud või kõrgendatud WC-pott.</li>
+          <li><strong>Köök</strong> – madalamad riiulid, väljatõmmatavad sahtlid ja ergonoomilised köögitarvikud.</li>
+          <li><strong>Magamistuba</strong> – sobiva kõrgusega voodi ja voodist tõusmist hõlbustavad abivahendid.</li>
+          <li><strong>Igapäevatoimingud</strong> – riietumisabivahendid, haaratsid ja muud igapäevaelu lihtsustavad vahendid.</li>
+          <li><strong>Turvalisus</strong> – parem valgustus ja libisemiskindlad põrandakatted.</li>
+        </ul>
         ${nav("tehnoloogia", "Vaata ka kodus abiks olevaid seadmeid")}
       </div>
     </section>
