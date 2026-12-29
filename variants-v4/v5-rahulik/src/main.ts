@@ -102,7 +102,6 @@ function renderFooter(): void {
           <strong>Tegevusteraapiakeskus OÜ</strong>
           <a href="https://ariregister.rik.ee/est/company/17675392" target="_blank" rel="noreferrer">Registrikood 17675392</a>
           <a href="mailto:terje.losvik@gmail.com">terje.losvik@gmail.com</a>
-          <p>Registriaadress<br>Tünni, Vitsiku küla, Jõhvi vald,<br>30507 Ida-Viru maakond</p>
         </address>
         ${brandPhone}
       </div>

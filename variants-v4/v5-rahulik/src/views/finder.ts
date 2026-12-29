@@ -323,15 +323,15 @@ function visitBand(): string {
         </aside>`;
   return `<section class="band band-mist" aria-labelledby="visit-title"><div class="wrap visit">
     <div>
-      <h2 id="visit-title">Mis esimesel kohtumisel juhtub?</h2>
-      <p class="lead">Rääkige ühest hetkest oma päevas. Kõike ei pea oskama kohe sõnadesse panna.</p>
+      <h2 id="visit-title">Mis juhtub esimesel kohtumisel?</h2>
+      <p class="lead">Eraldi valmistuma ei pea. Soovi korral mõelge ühele olukorrale kodus, koolis või tööl, kus vajate tuge, ja pange küsimused kirja. Millist abi vajate, selgitate välja koos terapeudiga.</p>
       ${callAside}
     </div>
     <div>
       <ol class="steps">
-        <li><span class="step-num num" aria-hidden="true">1</span><h3>Räägite, mis on raske</h3><p>Näiteks riidesse panek, söömine või kirjutamine. Terapeut küsib, kuidas päev kodus, koolis või tööl kulgeb.</p></li>
-        <li><span class="step-num num" aria-hidden="true">2</span><h3>Proovite koos</h3><p>Terapeut näitab eri võtteid ja laseb vahendeid proovida. Midagi ei pea kohe ostma.</p></li>
-        <li><span class="step-num num" aria-hidden="true">3</span><h3>Saate plaani koju kaasa</h3><p>Lepite kokku, mida kodus harjutada ja kas on vaja uut kohtumist.</p></li>
+        <li><span class="step-num num" aria-hidden="true">1</span><h3>Räägite sellest, mis on keeruline</h3><p>Tegevusterapeut kuulab teid ja uurib, mis igapäevatoimingutes hästi sujub ja mis valmistab raskusi.</p></li>
+        <li><span class="step-num num" aria-hidden="true">2</span><h3>Proovite koos lahendusi</h3><p>Terapeut tutvustab sobivaid võtteid ja abivahendeid, mida saate võimalusel katsetada. Midagi ei pea kohe ostma.</p></li>
+        <li><span class="step-num num" aria-hidden="true">3</span><h3>Lepite kokku edasise plaani</h3><p>Saate soovitusi, mida kodus proovida, ning arutate, kas ja millal uuesti kohtuda.</p></li>
       </ol>
       ${facts}
     </div>
