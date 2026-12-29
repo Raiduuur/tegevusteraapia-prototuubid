@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="et">
   <head>
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X/nUZxWVDzO31NEWyfWQjCsv9R9zNtCgBYdMqDwBH2Q='; style-src 'sha256-+k9QLMCE1JNz55fuhndm+MlHGYxgl9xMK5gA3DriIZw=' https://fonts.googleapis.com; img-src data:; font-src https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N5koHRDpZdAoiVrxIxRPfqYR630nRpLEk9yLvxuvQaQ='; style-src 'sha256-+k9QLMCE1JNz55fuhndm+MlHGYxgl9xMK5gA3DriIZw=' https://fonts.googleapis.com; img-src data:; font-src https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#F6F5F1">
@@ -309,8 +309,8 @@
     </div>
   </section>`,status:!P||t?"":i.length?`Kuvatud ${i.length} terapeudi lähimad vabad ajad.`:ne("vabu aegu")}}function YA(){const{providers:a,slots:e}=m,l=[...a.map(o=>o.visit.price*100),...e.map(o=>o.cents)],i=[...a.map(o=>o.visit.minutes),...e.map(o=>o.minutes)],A=a.length?`<p class="visit-facts">Esimene kohtumine kestab <strong class="num">${il(i," minutit")}</strong> ja maksab <strong class="num">${Al(l)}</strong>. Enne broneerimist küsige, kas vajate saatekirja. ${h("terapeudid","Vaata terapeute rahastuse järgi")}</p>`:"";return`<section class="band band-mist" aria-labelledby="visit-title"><div class="wrap visit">
     <div>
-      <h2 id="visit-title">Mis esimesel kohtumisel juhtub?</h2>
-      <p class="lead">Rääkige ühest hetkest oma päevas. Kõike ei pea oskama kohe sõnadesse panna.</p>
+      <h2 id="visit-title">Mis juhtub esimesel kohtumisel?</h2>
+      <p class="lead">Eraldi valmistuma ei pea. Soovi korral mõelge ühele olukorrale kodus, koolis või tööl, kus vajate tuge, ja pange küsimused kirja. Millist abi vajate, selgitate välja koos terapeudiga.</p>
       ${`<aside class="help-call" aria-label="Vestluseks valmistumine">
           <h3>Mida terapeudilt küsida?</h3>
           <p>Võtke vestlusele kaasa üks näide oma päevast. Küsimused saate ka välja printida.</p>
@@ -322,9 +322,9 @@
     </div>
     <div>
       <ol class="steps">
-        <li><span class="step-num num" aria-hidden="true">1</span><h3>Räägite, mis on raske</h3><p>Näiteks riidesse panek, söömine või kirjutamine. Terapeut küsib, kuidas päev kodus, koolis või tööl kulgeb.</p></li>
-        <li><span class="step-num num" aria-hidden="true">2</span><h3>Proovite koos</h3><p>Terapeut näitab eri võtteid ja laseb vahendeid proovida. Midagi ei pea kohe ostma.</p></li>
-        <li><span class="step-num num" aria-hidden="true">3</span><h3>Saate plaani koju kaasa</h3><p>Lepite kokku, mida kodus harjutada ja kas on vaja uut kohtumist.</p></li>
+        <li><span class="step-num num" aria-hidden="true">1</span><h3>Räägite sellest, mis on keeruline</h3><p>Tegevusterapeut kuulab teid ja uurib, mis igapäevatoimingutes hästi sujub ja mis valmistab raskusi.</p></li>
+        <li><span class="step-num num" aria-hidden="true">2</span><h3>Proovite koos lahendusi</h3><p>Terapeut tutvustab sobivaid võtteid ja abivahendeid, mida saate võimalusel katsetada. Midagi ei pea kohe ostma.</p></li>
+        <li><span class="step-num num" aria-hidden="true">3</span><h3>Lepite kokku edasise plaani</h3><p>Saate soovitusi, mida kodus proovida, ning arutate, kas ja millal uuesti kohtuda.</p></li>
       </ol>
       ${A}
     </div>
@@ -773,7 +773,6 @@
           <strong>Tegevusteraapiakeskus OÜ</strong>
           <a href="https://ariregister.rik.ee/est/company/17675392" target="_blank" rel="noreferrer">Registrikood 17675392</a>
           <a href="mailto:terje.losvik@gmail.com">terje.losvik@gmail.com</a>
-          <p>Registriaadress<br>Tünni, Vitsiku küla, Jõhvi vald,<br>30507 Ida-Viru maakond</p>
         </address>
         
       </div>
