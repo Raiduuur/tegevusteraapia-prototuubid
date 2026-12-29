@@ -93,6 +93,7 @@ try {
     if (width === 320) assert.equal((await page.locator(".cart-header").innerText()).replace(/\s+/g, " ").trim(), "Korv (0)");
 
     // Overview default and matched.
+    assert.equal(await page.locator(".hero-photos :is(figcaption, a, button)").count(), 0);
     assert.equal(await page.locator(".hero-photos img").evaluateAll(async (images) => (await Promise.all(images.map((image) => image.decode().then(() => image.naturalWidth > 0)))).filter(Boolean).length), 2);
     assert.equal(await page.locator(".next-person img.portrait").count(), 3);
     assert.equal(await page.locator("svg.estonia-map").count(), 1);

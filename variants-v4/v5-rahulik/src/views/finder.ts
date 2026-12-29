@@ -60,10 +60,8 @@ function heroView(): string {
       </div>
     </header>
     <div class="hero-photos">
-      <figure><img class="photo" src="${PHOTOS.heroChild}" alt="Väike tüdruk naerab, nägu ja särk värviplekke täis" width="640" height="800">
-        <figcaption><button type="button" class="text-button" data-finder-audience="laps">Otsin abi lapsele</button></figcaption></figure>
-      <figure><img class="photo" src="${PHOTOS.heroSeniors}" alt="Eakad vaatavad teelaua ääres koos fotoalbumit" width="540" height="675">
-        <figcaption><button type="button" class="text-button" data-finder-audience="eakas">Otsin abi eakale lähedasele</button></figcaption></figure>
+      <img class="photo" src="${PHOTOS.heroChild}" alt="Väike tüdruk naerab, nägu ja särk värviplekke täis" width="640" height="800">
+      <img class="photo" src="${PHOTOS.heroSeniors}" alt="Eakad vaatavad teelaua ääres koos fotoalbumit" width="540" height="675">
     </div>
   </div>`;
 }
@@ -544,16 +542,7 @@ class InstantMatchFinder extends HTMLElement {
       const preview = this.#part("#wizard-preview-title");
       preview.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       preview.focus({ preventScroll: true });
-      return;
     }
-    const audience = target?.closest<HTMLElement>("[data-finder-audience]")?.dataset.finderAudience;
-    const radio = audience ? this.querySelector<HTMLInputElement>(`input[name="audience"][value="${CSS.escape(audience)}"]`) : null;
-    if (!radio) return;
-    if (!radio.checked) {
-      radio.checked = true;
-      radio.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    radio.focus();
   };
 
   /** Brings every control in line with the store without rebuilding the field in use. */

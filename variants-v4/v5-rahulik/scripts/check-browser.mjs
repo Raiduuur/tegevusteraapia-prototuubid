@@ -105,7 +105,7 @@ try {
     assert.equal(await page.locator('img[src*="hero_room"]').count(), 0);
     assert.equal(await page.locator(".next-person").count(), 3);
     assert.equal(await page.locator(".next-card [data-action=book]").count() > 0, true);
-    assert.equal(await page.locator(".hero-photos figcaption [data-finder-audience]").count(), 2);
+    assert.equal(await page.locator(".hero-photos :is(figcaption, a, button)").count(), 0);
     assert.equal(await page.locator(".town-chip").count(), 8);
     assert.equal(await page.locator(".overview-course").count(), 4);
     assert.equal(await page.locator(".overview-product").count(), 3);
