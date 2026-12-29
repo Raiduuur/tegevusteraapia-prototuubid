@@ -5,6 +5,7 @@ import { findPlace } from "./data/places";
 import type { AudienceId, County, Format, Provider, ProviderKind } from "./data/types";
 
 export const live = import.meta.env.VITE_TTK_MODE === "live";
+// The demo intentionally has no contact phone. Only show a configured live number.
 const configuredPhone = String(import.meta.env.VITE_TTK_PHONE ?? "");
 export const helpline = live && /^\+372[\d ]{7,13}$/.test(configuredPhone) ? configuredPhone : "";
 const tallinnDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Tallinn" });
