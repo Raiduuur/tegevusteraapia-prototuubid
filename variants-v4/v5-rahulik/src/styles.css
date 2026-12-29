@@ -392,7 +392,10 @@ img { display: block; max-width: 100%; }
 .footer-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 28px clamp(20px, 3vw, 48px); }
 .site-footer .brand { --brand-dot: var(--footer-accent); color: #fff; font-size: 1.08rem; }
 .site-footer .brand-name span + span { color: #C2C7CF; }
-.footer-about { max-width: 34ch; margin-top: 12px; color: #C2C7CF; font-size: .9rem; }
+.footer-company { display: grid; justify-items: start; gap: 5px; margin-top: 12px; font-size: .9rem; font-style: normal; overflow-wrap: anywhere; }
+.footer-company a { color: inherit; }
+.footer-company a:hover { text-decoration-thickness: 2px; }
+.footer-company p { margin-top: 6px; color: #C2C7CF; }
 .footer-brand-phone { margin-top: 10px; color: #C2C7CF; font-size: .86rem; }
 .footer-brand-phone .footer-phone { color: #fff; font-weight: 500; text-decoration: none; }
 .footer-brand-phone .demo-tag { border-color: rgba(255, 255, 255, 0.25); color: #C2C7CF; }
@@ -401,7 +404,7 @@ img { display: block; max-width: 100%; }
 .footer-col a, .footer-col button { display: inline-flex; align-items: center; min-height: 34px; padding: 0; border: 0; background: none; color: #E4E6EA; font-size: .9rem; font-weight: 400; text-align: left; text-decoration: none; }
 .footer-col a:hover, .footer-col button:hover { color: #fff; text-decoration: underline; text-underline-offset: .22em; }
 .footer-col .footer-phone { color: #E4E6EA; font-size: .92rem; font-weight: 500; }
-.footer-note { margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #A4ABB5; font-size: .8rem; }
+.footer-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; margin-top: 32px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.16); color: #A4ABB5; font-size: .8rem; }
 
 /* ---------- Page head, form controls ---------- */
 .page { padding-block: clamp(28px, 3.6vw, 52px) var(--band); }
@@ -1017,7 +1020,7 @@ select { appearance: none; padding-right: 34px; background-image: linear-gradien
 :root[data-style="b"] .site-footer .footer-col .footer-phone { color: var(--ink); }
 :root[data-style="b"] .site-footer .brand { --brand-dot: var(--clay); }
 :root[data-style="b"] .site-footer .brand-name span + span { color: var(--muted); }
-:root[data-style="b"] .site-footer .footer-about,
+:root[data-style="b"] .site-footer .footer-company p,
 :root[data-style="b"] .site-footer .footer-brand-phone,
 :root[data-style="b"] .site-footer .footer-note { color: var(--muted); }
 :root[data-style="b"] .site-footer .footer-brand-phone .footer-phone { color: var(--ink); }

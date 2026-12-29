@@ -92,6 +92,19 @@ try {
     else assert(brand.twoLines, `Wordmark should be two lines at ${width}`);
     if (width === 320) assert.equal((await page.locator(".cart-header").innerText()).replace(/\s+/g, " ").trim(), "Korv (0)");
 
+    assert.equal(await page.locator(".brand .brand-name").count(), 2);
+    assert.equal(await page.locator(".brand svg").count(), 0);
+    assert.match(await page.locator(".visit-facts").innerText(), /maksab 60–100 €/);
+
+    // Published company details are separate from the demo phone number.
+    const company = page.locator("#footer .footer-company");
+    assert.match(await company.innerText(), /Tegevusteraapiakeskus OÜ/);
+    assert.match(await company.innerText(), /Registriaadress\s+Tünni, Vitsiku küla, Jõhvi vald,\s+30507 Ida-Viru maakond/);
+    assert.equal(await company.getByText("Registrikood 17675392").getAttribute("href"), "https://ariregister.rik.ee/est/company/17675392");
+    assert.equal(await company.getByText("terje.losvik@gmail.com").getAttribute("href"), "mailto:terje.losvik@gmail.com");
+    assert.equal(await page.locator('#footer a[href^="tel:"]').count(), 0);
+    assert.match(await page.locator("#footer .footer-note").innerText(), /Näidisnumber/);
+
     // Overview default and matched.
     assert.equal(await page.locator(".hero-photos :is(figcaption, a, button)").count(), 0);
     assert.equal(await page.locator(".hero-photos img").evaluateAll(async (images) => (await Promise.all(images.map((image) => image.decode().then(() => image.naturalWidth > 0)))).filter(Boolean).length), 2);
@@ -125,9 +138,13 @@ try {
     assert.deepEqual(shadows, [], `Unexpected box-shadow at ${width}`);
 
     // Booking drawer from the matched panel.
-    await page.locator(".match-panel [data-action=book]").first().click();
+    const choice = page.locator(".match-panel [data-action=book]").first();
+    const price = (await choice.getAttribute("aria-label")).match(/(\d+) €$/);
+    assert(price && Number(price[1]) >= 60 && Number(price[1]) <= 100);
+    await choice.click();
     await page.locator("#booking-form").waitFor();
     assert.equal(await page.locator("#drawer .booking-who .portrait").count(), 1);
+    assert.equal(await page.locator("#drawer .booking-when p strong").innerText(), `Kokku ${price[0]}`);
     await sane(page, `${tag} booking drawer`);
     await fieldsClear(page, `${tag} booking`);
     if (width !== 1440) {

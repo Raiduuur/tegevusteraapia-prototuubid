@@ -22,7 +22,7 @@ export const PROVIDERS: Provider[] = [
     audiences: ["laps", "asutus"],
     tags: ["kirjutamine", "riietumine", "soomine", "sensoorne", "uleminekud", "paevakava", "tootajad"],
     languages: ["eesti"],
-    visit: { minutes: 45, price: 55 },
+    visit: { minutes: 45, price: 60 },
     funding: "Saatekiri pole vajalik.",
     firstConversation: true,
     slots: [
@@ -47,7 +47,7 @@ export const PROVIDERS: Provider[] = [
     audiences: ["ise", "eakas", "hooldaja"],
     tags: ["kook", "pesemine", "riietumine", "haare", "kukkumine", "siirdumine", "kodu", "abivahendid", "meelespea"],
     languages: ["eesti", "vene"],
-    visit: { minutes: 60, price: 80 },
+    visit: { minutes: 60, price: 100 },
     funding: "Tasulise koduvisiidi hind sisaldab sõitu Harjumaal. SKA teenuseks on vaja suunamist.",
     firstConversation: true,
     slots: [
@@ -117,7 +117,7 @@ export const PROVIDERS: Provider[] = [
     audiences: ["laps", "ise"],
     tags: ["kirjutamine", "riietumine", "soomine", "uleminekud", "kook", "pesemine", "haare"],
     languages: ["vene", "eesti"],
-    visit: { minutes: 45, price: 45 },
+    visit: { minutes: 45, price: 60 },
     funding: "Saatekiri pole vajalik.",
     firstConversation: false,
     slots: [
@@ -191,7 +191,7 @@ export const PROVIDERS: Provider[] = [
     audiences: ["laps", "hooldaja"],
     tags: ["kirjutamine", "sensoorne", "uleminekud", "soomine", "riietumine", "paevakava", "pesemine"],
     languages: ["eesti"],
-    visit: { minutes: 45, price: 50 },
+    visit: { minutes: 45, price: 60 },
     funding: "Saatekiri pole vajalik.",
     firstConversation: true,
     slots: [

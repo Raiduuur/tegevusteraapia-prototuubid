@@ -88,7 +88,7 @@ export function firstVisitRangeText(): string {
   const slotCents = data.slots.map((s) => s.cents);
   const baseCents = data.providers.map((p) => p.visit.price * 100);
   const allCents = slotCents.length ? slotCents : baseCents;
-  if (!minutes.length || !allCents.length) return "45–60 min · 45–80 €";
+  if (!minutes.length || !allCents.length) return "45–60 min · 60–100 €";
   const minM = Math.min(...minutes), maxM = Math.max(...minutes);
   const minE = Math.min(...allCents), maxE = Math.max(...allCents);
   const mText = minM === maxM ? `${minM} min` : `${minM}–${maxM} min`;

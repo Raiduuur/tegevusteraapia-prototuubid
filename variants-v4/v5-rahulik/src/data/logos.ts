@@ -10,10 +10,10 @@ export interface LogoVariant {
 export const LOGOS: readonly LogoVariant[] = [
   {
     id: "1",
-    name: "01 · Sillus ja tugi",
-    subtitle: "Vaikne T-kaar",
-    idea: "Ülemine joon on ukse sillus ja jalg kaardub pehmelt sooja punkti alla — tugi hoiab, aga ei suru.",
-    svgInner: `<path vector-effect="non-scaling-stroke" d="M3 4.75h18M12 4.75v7.75a6.75 6.75 0 0 0 6.75 6.75H21"/><circle class="brand-dot" cx="17.75" cy="12.5" r="2" stroke="none"/>`,
+    name: "01 · Sõnamärk",
+    subtitle: "Tegevusteraapia Keskus",
+    idea: "Keskuse nimi kahes kirjaraskuses.",
+    svgInner: "",
   },
   {
     id: "2",
@@ -90,5 +90,6 @@ export function logoById(id?: string | null): LogoVariant {
 export function wordmarkHtml(id?: string | null): string {
   const logo = logoById(id);
   const cls = logo.compact ? "brand-mark is-compact" : "brand-mark";
-  return `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">${logo.svgInner}</svg><span class="brand-name"><span>Tegevusteraapia</span> <span>Keskus</span></span>`;
+  const mark = logo.svgInner ? `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">${logo.svgInner}</svg>` : "";
+  return `${mark}<span class="brand-name"><span>Tegevusteraapia</span> <span>Keskus</span></span>`;
 }

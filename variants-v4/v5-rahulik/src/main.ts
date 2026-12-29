@@ -93,16 +93,19 @@ function renderHeader(): void {
 }
 
 function renderFooter(): void {
-  const brandPhone = helpline
-    ? live
-      ? `<p class="footer-brand-phone">E–R 9–17 · <a class="footer-phone num" href="${tel(helpline)}">${h(helpline)}</a></p>`
-      : `<p class="footer-brand-phone">E–R 9–17 · <span class="footer-phone num">${h(helpline)}</span> <span class="demo-tag">Näidis</span></p>`
+  const brandPhone = live && helpline
+    ? `<p class="footer-brand-phone">E–R 9–17 · <a class="footer-phone num" href="${tel(helpline)}">${h(helpline)}</a></p>`
     : "";
   footer.innerHTML = `<div class="wrap">
     <div class="footer-grid">
       <div class="footer-brandcol">
         <a class="brand" href="#leia-abi" data-nav="leia-abi">${currentWordmark()}</a>
-        <p class="footer-about">Tegevusterapeudid, koolitused ja igapäevased abivahendid üle Eesti.</p>
+        <address class="footer-company" aria-label="Ettevõtte andmed">
+          <strong>Tegevusteraapiakeskus OÜ</strong>
+          <a href="https://ariregister.rik.ee/est/company/17675392" target="_blank" rel="noreferrer">Registrikood 17675392</a>
+          <a href="mailto:terje.losvik@gmail.com">terje.losvik@gmail.com</a>
+          <p>Registriaadress<br>Tünni, Vitsiku küla, Jõhvi vald,<br>30507 Ida-Viru maakond</p>
+        </address>
         ${brandPhone}
       </div>
       <nav class="footer-col" aria-label="Abiotsijale"><h3>Abiotsijale</h3><ul>
@@ -119,7 +122,10 @@ function renderFooter(): void {
         <li>${btn("Taganemisavaldus", "withdraw", "", "footer-link")}</li>
       </ul></div>
     </div>
-    ${live ? "" : '<p class="footer-note">Näidisandmed. Nimed, kontaktid ja ajad on näited. Fotod on illustratiivsed. Broneeringuid, tellimusi ega registrikontrolle päriselt ei tehta.</p>'}
+    ${live ? "" : `<div class="footer-note">
+      <p>Näidisleht. Terapeutide profiilid ja vastuvõtuajad on näited. Fotod on illustratiivsed. Broneeringuid, tellimusi ega registrikontrolle päriselt ei tehta.</p>
+      <p>Näidisnumber <span class="footer-phone num">${h(helpline)}</span></p>
+    </div>`}
   </div>`;
 }
 
