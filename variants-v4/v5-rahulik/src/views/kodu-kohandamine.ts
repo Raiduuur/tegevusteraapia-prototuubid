@@ -21,13 +21,6 @@ export function koduKohandamineView(): string {
       <h2 id="visit-title">Mis toimub koduvisiidil?</h2>
       <div class="tech-support-body">
         <p>Tegevusterapeut tutvub teie kodu ja igapäevaste harjumustega. Teie valite, milliseid tegevusi soovite näidata ja mille puhul abi vajate.</p>
-        <ul>
-          <li>Kas pääsete välisuksest sisse ja saate tubade vahel liikuda ka abivahendiga?</li>
-          <li>Kas saate ise voodist tõusta ja voodisse heita?</li>
-          <li>Kas vannitoas on turvaline pesta ja tualetti kasutada?</li>
-          <li>Kas ulatute köögis vajalike nõude ja toiduaineteni?</li>
-          <li>Kas saate iseseisvalt riietuda ja muude igapäevatoimingutega hakkama?</li>
-        </ul>
         <p>Terapeut vaatab üle ka valgustuse, põrandakatted, lävepakud ja mööbli paigutuse ning hindab kukkumisohtu.</p>
       </div>
     </section>
