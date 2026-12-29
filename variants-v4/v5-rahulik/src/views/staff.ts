@@ -7,19 +7,15 @@ import { providerRole } from "./directory";
 
 export const plans = [
   {
-    id: "baas", label: "Üksikspetsialist · Baas", capacity: "1 terapeut", price: "Tasuta", aria: "Vali Baas",
-    features: ["Profiil ja kontaktid Eesti kaardil", "Kutse ja isiku kinnituse märge"],
+    id: "profi", label: "Üksikspetsialist · Profi", capacity: "1 terapeut", price: "24 €/kuu", aria: "Vali Profi",
+    features: ["Profiil ja kontaktid Eesti kaardil", "Kutse ja isiku kinnituse märge", "Veebibroneeringud ja koolituste avaldamine"],
   },
   {
-    id: "profi", label: "Üksikspetsialist · Profi", capacity: "1 terapeut", price: "24 €/kuu + km", aria: "Vali Profi",
-    features: ["Kõik Baas võimalused", "Veebibroneeringud ja koolituste avaldamine"],
-  },
-  {
-    id: "praksis", label: "Väike praksis", capacity: "2–5 terapeuti", price: "69 €/kuu + km", aria: "Vali Väike praksis",
+    id: "praksis", label: "Väike praksis", capacity: "2–5 terapeuti", price: "89 €/kuu", aria: "Vali Väike praksis",
     features: ["Kõik Profi võimalused", "Praksise ühine profiil ja meeskonna kalender"],
   },
   {
-    id: "kliinik", label: "Suur kliinik", capacity: "6 või enam terapeuti", price: "189 €/kuu + km", aria: "Vali Suur kliinik",
+    id: "kliinik", label: "Suur kliinik", capacity: "6 või enam terapeuti", price: "189 €/kuu", aria: "Vali Suur kliinik",
     features: ["Kõik Väikese praksise võimalused", "Mitu asukohta ja meeskonda ühel töölaual"],
   },
 ] as const;
@@ -92,7 +88,6 @@ function dashboard(): string {
   const staff = store.staff;
   if (!staff) return "";
   const person = staff.provider;
-  const isBase = staff.plan === "baas";
   const slots = slotsFor(person.id);
   const courses = data.courses.filter((course) => course.teacher === person.name)
     .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
@@ -114,7 +109,6 @@ function dashboard(): string {
         ${btn("Vaata oma profiili kaardil", "directory-region", person.county, "text-button")}
       </div>
     </div>
-    ${isBase ? `<p class="caption staff-plan-note">Valisite tasuta Baas-konto. Pärislehel näitab Baas teie profiili ja kontakte; näidisrežiimis saate siin proovida ka aegade ja koolituste lisamist.</p>` : ""}
     <div class="staff-dashboard">
       <section class="staff-panel">
         <h2>Vabad vastuvõtuajad</h2>

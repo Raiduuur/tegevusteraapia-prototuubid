@@ -49,8 +49,10 @@ function centsSpan(values: number[]): string {
 function heroView(): string {
   return `<div class="wrap hero">
     <header class="hero-copy">
-      <h1 id="page-title" tabindex="-1">Mis on teie päevas raskeks muutunud?</h1>
-      <p class="lead">Laps ei saa jopel lukku kinni. Pärast haigust on raske süüa teha. Tegevusterapeudiga saate proovida, mis teeks selle lihtsamaks.</p>
+      <h1 id="page-title" tabindex="-1">Parema igapäevaelu nimel – igas vanuses, igas eluetapis.</h1>
+      <p class="lead">Tegevusteraapia, nõustamine ja praktilised lahendused lastele, täiskasvanutele, lähedastele ning toetavatele spetsialistidele ja asutustele.</p>
+      <p>Tegevusteraapia aitab inimestel igas vanuses võimalikult iseseisvalt toime tulla ja osaleda neile olulistes igapäevastes tegevustes, arendades oskusi ning kohandades tegevusi ja keskkonda.</p>
+      <p>Tegevusterapeut on tervishoiu tippspetsialist, kes pakub teaduspõhiseid lahendusi nii abivajajatele, lapsevanematele, omastehooldajatele kui ka haridus- ja hooldusasutustele.</p>
       <div class="hero-links">
         <button type="button" class="button primary" data-finder-start>Leia sobiv abi</button>
         ${btn("Ma ei tea, kust alustada", "conversation", "", "text-button")}

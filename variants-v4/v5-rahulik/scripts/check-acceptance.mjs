@@ -202,7 +202,9 @@ try {
 
     // Specialist.
     await go(page, "spetsialistile");
-    assert.equal(await page.locator(".plan").count(), 4);
+    assert.deepEqual(await page.locator(".plan h3").allTextContents(), ["Üksikspetsialist · Profi", "Väike praksis", "Suur kliinik"]);
+    assert.deepEqual(await page.locator(".plan-action strong").allTextContents(), ["24 €/kuu", "89 €/kuu", "189 €/kuu"]);
+    assert.doesNotMatch(await page.locator(".plans").innerText(), /baas|\+ km/i);
     assert.equal(await page.locator(".steps li").count(), 3);
     assert.equal(await page.locator(".profile-preview-card").count(), 1);
     assert.equal(await page.locator(".profile-preview-card :is(button,input,a)").count(), 0);

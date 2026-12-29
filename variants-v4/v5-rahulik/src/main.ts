@@ -15,7 +15,7 @@ import { paperGuide } from "./views/conversation";
 import { adjustDirectory, directoryView } from "./views/directory";
 import { finderView } from "./views/finder";
 import { productDetail, SHOP_TABS, shopCount, shopResults, shopView } from "./views/shop";
-import { authStart, demoRegistry, staffView } from "./views/staff";
+import { authStart, demoRegistry, plans, staffView } from "./views/staff";
 import { tehnoloogiaView } from "./views/tehnoloogia";
 import { BANKS, bookingForm, bookingReceipt, bookingWho, CARRIERS, cartDrawer, drawerActions, formDrawer } from "./views/transactions";
 import {
@@ -784,7 +784,7 @@ async function confirmWithdrawal(form: HTMLFormElement): Promise<void> {
 
 async function beginIdentity(value: string): Promise<void> {
   const [method, plan] = value.split(":");
-  if ((method !== "smart-id" && method !== "mobile-id") || !plan || !["baas", "profi", "praksis", "kliinik"].includes(plan)) return;
+  if ((method !== "smart-id" && method !== "mobile-id") || !plan || !plans.some(item => item.id === plan)) return;
   if (live) {
     editing = true;
     try {
