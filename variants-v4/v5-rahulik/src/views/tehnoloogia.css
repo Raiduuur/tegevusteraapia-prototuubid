@@ -12,4 +12,9 @@
 .tech-prep summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
 .tech-prep dl { display: grid; gap: 10px; margin: 2px 0 8px; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface); }
 .tech-prep dt { color: var(--clay-ink); font-size: .8rem; font-weight: 500; }
-.tech-prep dd { margin: 2px 0 0; color: var(--ink); font-size: .9rem; line-height: 1.5; }
+.tech-prep dd { margin: 2px 0 0; color: var(--ink); }
+
+.tech-page :is(p, summary, dt, dd, .text-link, .text-button) {
+  font-size: 1rem;
+  line-height: 1.58;
+}

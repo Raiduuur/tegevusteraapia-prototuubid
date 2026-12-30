@@ -42,9 +42,9 @@ export type View = "leia-abi" | "terapeudid" | "koolituskalender" | "e-pood" | "
 export const VIEWS: Record<View, string> = {
   "leia-abi": "Leia abi",
   terapeudid: "Terapeudid ja kaart",
-  "e-pood": "E-pood",
   "kodu-kohandamine": "Kodu kohandamine",
   tehnoloogia: "Tehnoloogia abil kauem kodus",
+  "e-pood": "E-pood",
   spetsialistile: "Spetsialistile",
   koolituskalender: "Koolituskalender",
 };
